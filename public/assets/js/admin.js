@@ -34,6 +34,7 @@ login_form.addEventListener("submit", async (e) => {
         if (res.ok) { show(true); return; }
         login_status.textContent = (await res.json()).error;
     } catch {
+        console.error(err)
         login_status.textContent = "No connection. Try again.";
     }
 });
