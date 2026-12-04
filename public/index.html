@@ -25,6 +25,26 @@
 
                 <button type="submit">Join</button>
             </form>
+            <p>Don't see your name in the list? Add your name below!</p>
+            <button id="open-add-me">Add Me!</button>
+            <dialog id="add-me-dialog">
+                <h2>Add me to the database</h2>
+                <form id="add-me-form">
+                    <label for="full-name">Full name</label>
+                    <input id="full-name" type="text" autocomplete="name" required>
+
+                    <label for="display-name">Display name</label>
+                    <input id="display-name" type="text" autocomplete="off" required>
+
+                    <label for="member-password">Shared member password</label>
+                    <input id="member-password" type="password" autocomplete="off" required>
+
+                    <div class="dialog-actions">
+                        <button id="add-me-submit" type="submit">Add me</button>
+                        <button id="add-me-cancel" type="button">Cancel</button>
+                    </div>
+                </form>
+            </dialog>
 
             <p id="status" role="status"></p>
         </main>
