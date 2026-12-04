@@ -6,17 +6,31 @@ const password_input = document.getElementById("password")
 const pending_list = document.getElementById("pending-list")
 
 
+// Placeholder data, to be replaced by a fetch from the server later.
+const pendingMembers = [
+    { name: "Alex Kim", display_name: "bullseye_alex" },
+    { name: "Jordan Lee", display_name: "quiverfull" },
+    { name: "Sam Patel", display_name: "robin_hoodie" },
+    { name: "Riley Chen", display_name: "fletch_n_chill" },
+    { name: "Morgan Davis", display_name: "arrowhead" },
+    { name: "Taylor Nguyen", display_name: "nock_nock" },
+    { name: "Casey Brown", display_name: "gold_digger" },
+    { name: "Jamie Garcia", display_name: "straight_shooter" },
+    { name: "Drew Wilson", display_name: "draw_weight" },
+    { name: "Avery Martinez", display_name: "limbo_champ" },
+];
 
-const pendingMembers = ["Alex Kim", "Jordan Lee", "Sam Patel", "Riley Chen",
-    "Morgan Davis", "Taylor Nguyen", "Casey Brown", "Jamie Garcia",
-    "Drew Wilson", "Avery Martinez"];
-
-function renderPendingMembersList(names) {
+function renderPendingMembersList(members) {
     pending_list.replaceChildren();
-    for (const name of names) {
+    for (const member of members) {
         const li = document.createElement("li");
         li.className = "pending-member";
-        li.textContent = name;
+        const name_span = document.createElement("span");
+        name_span.textContent = member.name;
+        const display_name_span = document.createElement("span");
+        display_name_span.textContent = member.display_name;
+        display_name_span.className = "display-name"
+        li.append(name_span, display_name_span)
         pending_list.append(li);
     }
 }
