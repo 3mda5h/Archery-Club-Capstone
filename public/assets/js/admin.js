@@ -3,6 +3,23 @@ const panel = document.getElementById("panel")
 const logout_button = document.getElementById("logout")
 const login_status = document.getElementById("status")
 const password_input = document.getElementById("password")
+const pending_list = document.getElementById("pending-list")
+
+
+
+const pendingMembers = ["Alex Kim", "Jordan Lee", "Sam Patel", "Riley Chen",
+    "Morgan Davis", "Taylor Nguyen", "Casey Brown", "Jamie Garcia",
+    "Drew Wilson", "Avery Martinez"];
+
+function renderPendingMembersList(names) {
+    pending_list.replaceChildren();
+    for (const name of names) {
+        const li = document.createElement("li");
+        li.className = "pending-member";
+        li.textContent = name;
+        pending_list.append(li);
+    }
+}
 
 //hide the login form and show the "logged in" panel if user is logged in, or vice versa
 function show(loggedIn) {
@@ -45,3 +62,4 @@ logout_button.addEventListener("click", async () => {
 });
 
 checkLogin();
+renderPendingMembersList(pendingMembers);
