@@ -5,6 +5,14 @@ const login_status = document.getElementById("status")
 const password_input = document.getElementById("password")
 const pending_list = document.getElementById("pending-list")
 
+//confirmation dialog consts
+const confirmDialog = document.getElementById("confirm-dialog");
+const confirmName = document.getElementById("confirm-name");
+const confirmdisplay_name = document.getElementById("confirm-display-name");
+const confirmQuestion = document.getElementById("confirm-question");
+const confirmAction = document.getElementById("confirm-action");
+const confirmCancel = document.getElementById("confirm-cancel");
+
 
 // Placeholder data, to be replaced by a fetch from the server later.
 const pendingMembers = [
@@ -19,6 +27,19 @@ const pendingMembers = [
     { name: "Drew Wilson", display_name: "draw_weight" },
     { name: "Avery Martinez", display_name: "limbo_champ" },
 ];
+
+function openConfirmDialogue(member, action) { // action is "accept" or "reject"
+    confirmName.textContent = member.name;
+    confirmdisplay_name.textContent = member.display_name;
+    confirmQuestion.textContent = `Are you sure you want to ${action} this member?`;
+    confirmAction.textContent = action === "accept" ? "Accept" : "Reject";
+    confirmAction.className = action === "accept" ? "confirm-accept" : "confirm-reject";
+    confirmDialog.showModal();
+}
+
+confirmCancel.addEventListener("click", () => confirmDialog.close());
+// Nothing is sent yet; for now this just closes the pop up.
+confirmAction.addEventListener("click", () => confirmDialog.close());
 
 function renderPendingMembersList(members) {
     pending_list.replaceChildren();
@@ -50,6 +71,9 @@ function renderPendingMembersList(members) {
         reject.className = "reject";
         reject.setAttribute("aria-label", "Reject " + member.name);
         reject.textContent = "✕";
+
+        approve.addEventListener("click", () => openConfirmDialogue(member, "accept"));
+        reject.addEventListener("click", () => openConfirmDialogue(member, "reject"));
 
         const actions = document.createElement("div");
         actions.className = "member-actions";
