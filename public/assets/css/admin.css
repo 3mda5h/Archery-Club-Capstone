@@ -1,3 +1,100 @@
 form { display: flex; flex-direction: column; gap: 0.5rem; width: min(20rem, 90vw); }
 input { font-size: 1.3rem; padding: 0.5rem; }
 #status { min-height: 1.5rem; text-align: center; margin: 1rem; }
+
+#panel{
+    width: 95%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;   /* keeps the heading, button, and list centered */
+}
+.pending-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: min(100%, 30rem);   /* full width on phones, capped on bigger screens */
+    height: 20rem;             /* the set-sized box */
+    overflow-y: auto;          /* scrolls when the content is taller than the box */
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    border: 1px solid #ccc;
+    padding: 0.5rem;
+    box-sizing: border-box;
+}
+
+.pending-member {
+    flex-shrink: 0;            /* stops items squishing instead of scrolling */
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid #999;
+    border-radius: 0.5rem;
+}
+
+.member-text {
+    flex: 1;                   /* take all the space the buttons don't need */
+    min-width: 0;              /* lets this shrink below its content width */
+    display: flex;
+    white-space: nowrap;       /* keep it on one line so it can be truncated */
+}
+
+.real-name {
+    flex-shrink: 0;            /* the real name never gets cut */
+}
+
+.display-name {
+    min-width: 0;
+    margin-left: 0.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;   /* adds the "..." */
+    font-style: italic;
+    color: #777;
+}
+
+.member-actions {
+    flex-shrink: 0;
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* These override the big orange global button style from base.css */
+.member-actions button {
+    margin-top: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    font-size: 1.3rem;
+    line-height: 1;
+}
+.approve { background-color: #2e9e4f; }
+.reject  { background-color: #d62f2f; }
+
+#confirm-dialog {
+    width: min(22rem, 90vw);
+    box-sizing: border-box;
+    padding: 1rem;
+    border: 1px solid #999;
+    border-radius: 0.75rem;
+}
+#confirm-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+#confirm-dialog p {
+    margin: 0 0 0.75rem;
+}
+.dialog-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+/* Override the big orange global button style from base.css */
+.dialog-actions button {
+    flex: 1;
+    margin-top: 0;
+    padding: 0.6rem;
+    font-size: 1.1rem;
+}
+.confirm-accept { background-color: #2e9e4f; }
+.confirm-reject { background-color: #d62f2f; }
+#confirm-cancel { background-color: #777; }
