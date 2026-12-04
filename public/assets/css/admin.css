@@ -25,13 +25,48 @@ input { font-size: 1.3rem; padding: 0.5rem; }
 
 .pending-member {
     flex-shrink: 0;            /* stops items squishing instead of scrolling */
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     padding: 0.75rem;
     border: 1px solid #999;
     border-radius: 0.5rem;
 }
 
+.member-text {
+    flex: 1;                   /* take all the space the buttons don't need */
+    min-width: 0;              /* lets this shrink below its content width */
+    display: flex;
+    white-space: nowrap;       /* keep it on one line so it can be truncated */
+}
+
+.real-name {
+    flex-shrink: 0;            /* the real name never gets cut */
+}
+
 .display-name {
+    min-width: 0;
     margin-left: 0.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;   /* adds the "..." */
     font-style: italic;
     color: #777;
 }
+
+.member-actions {
+    flex-shrink: 0;
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* These override the big orange global button style from base.css */
+.member-actions button {
+    margin-top: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    font-size: 1.3rem;
+    line-height: 1;
+}
+.approve { background-color: #2e9e4f; }
+.reject  { background-color: #d62f2f; }

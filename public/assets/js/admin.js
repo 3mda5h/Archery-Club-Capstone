@@ -25,12 +25,37 @@ function renderPendingMembersList(members) {
     for (const member of members) {
         const li = document.createElement("li");
         li.className = "pending-member";
-        const name_span = document.createElement("span");
-        name_span.textContent = member.name;
-        const display_name_span = document.createElement("span");
-        display_name_span.textContent = member.display_name;
-        display_name_span.className = "display-name"
-        li.append(name_span, display_name_span)
+
+        const text = document.createElement("div");
+        text.className = "member-text";
+
+        const name = document.createElement("span");
+        name.className = "real-name";
+        name.textContent = member.name;
+
+        const display_name = document.createElement("span");
+        display_name.className = "display-name";
+        display_name.textContent = member.display_name;
+
+        text.append(name, display_name);
+
+        const approve = document.createElement("button");
+        approve.type = "button";
+        approve.className = "approve";
+        approve.setAttribute("aria-label", "Approve " + member.name);
+        approve.textContent = "✓";
+
+        const reject = document.createElement("button");
+        reject.type = "button";
+        reject.className = "reject";
+        reject.setAttribute("aria-label", "Reject " + member.name);
+        reject.textContent = "✕";
+
+        const actions = document.createElement("div");
+        actions.className = "member-actions";
+        actions.append(approve, reject);
+
+        li.append(text, actions);
         pending_list.append(li);
     }
 }
