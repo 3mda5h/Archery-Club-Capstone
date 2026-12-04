@@ -28,12 +28,12 @@ login_form.addEventListener("submit", async (e) => {
         const res = await fetch("/api/admin/login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ password: $("password").value }),
+            body: JSON.stringify({ password: password_input.value }),
         });
         password_input.value = "";
         if (res.ok) { show(true); return; }
         login_status.textContent = (await res.json()).error;
-    } catch {
+    } catch (err) {
         console.error(err)
         login_status.textContent = "No connection. Try again.";
     }
