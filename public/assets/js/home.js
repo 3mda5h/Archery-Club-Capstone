@@ -90,10 +90,6 @@ form.addEventListener("submit", (event) => {
     location.href = SCORECARD_PAGE;
 });
 
-add_me_button.addEventListener("click", () => {
-
-})
-
 // ---- Startup -----------------------------------------------------------
 (async () => {
     try {
