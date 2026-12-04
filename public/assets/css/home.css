@@ -3,3 +3,42 @@ form { display: flex; flex-direction: column; gap: 0.5rem; width: min(20rem, 90v
 label { font-size: 1.1rem; }
 select, input { font-size: 1.3rem; padding: 0.5rem; }
 #status { min-height: 1.5rem; text-align: center; margin: 1rem; color: red; }
+
+#add-me-dialog {
+    width: min(22rem, 90vw);
+    box-sizing: border-box;
+    padding: 1rem;
+    border: 1px solid #999;
+    border-radius: 0.75rem;
+}
+#add-me-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+#add-me-dialog h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.4rem;
+}
+
+/* Override the generic form rule so the form fills the dialog */
+#add-me-form {
+    width: 100%;
+    gap: 0.25rem;
+}
+#add-me-form label {
+    margin-top: 0.5rem;
+    font-weight: 600;
+}
+
+.dialog-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+/* Override the big orange global button style from base.css */
+.dialog-actions button {
+    flex: 1;
+    margin-top: 0;
+    padding: 0.6rem;
+    font-size: 1.1rem;
+}
+#add-me-cancel { background-color: #777; }
