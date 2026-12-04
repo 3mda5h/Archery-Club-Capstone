@@ -13,6 +13,7 @@ import (
 
 	"github.com/3mda5h/Archery-Club-Capstone/internal/auth"
 	"github.com/3mda5h/Archery-Club-Capstone/internal/db"
+	"github.com/3mda5h/Archery-Club-Capstone/internal/scorecard"
 )
 
 func main() {
@@ -32,7 +33,6 @@ func main() {
 	}
 	defer pool.Close()
 	log.Println("connected to database")
-	_ = pool // TEMP: remove in Part 3 once the scorecard routes use pool
 
 	//"multiplexer" - go's router that checks the request URL and decides which handler should respond
 	mux := http.NewServeMux()
@@ -52,6 +52,8 @@ func main() {
 		SecureCookies:     onVercel,
 	})
 	authService.Routes(mux)
+
+	scorecard.Routes(mux, pool)
 
 	srv := &http.Server{
 		Addr: ":" + port,
