@@ -3,8 +3,9 @@
 
 CREATE TABLE member (
   id             bigserial PRIMARY KEY,
-  full_name      text NOT NULL,
-  user_name      text NOT NULL UNIQUE,
+  first_name text NOT NULL,
+  last_name text NOT NULL,
+  display_name text NOT NULL UNIQUE,
   date_joined    date NOT NULL,
   last_submitted date
 );
