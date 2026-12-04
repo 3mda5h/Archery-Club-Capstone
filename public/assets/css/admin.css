@@ -70,3 +70,31 @@ input { font-size: 1.3rem; padding: 0.5rem; }
 }
 .approve { background-color: #2e9e4f; }
 .reject  { background-color: #d62f2f; }
+
+#confirm-dialog {
+    width: min(22rem, 90vw);
+    box-sizing: border-box;
+    padding: 1rem;
+    border: 1px solid #999;
+    border-radius: 0.75rem;
+}
+#confirm-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+}
+#confirm-dialog p {
+    margin: 0 0 0.75rem;
+}
+.dialog-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+/* Override the big orange global button style from base.css */
+.dialog-actions button {
+    flex: 1;
+    margin-top: 0;
+    padding: 0.6rem;
+    font-size: 1.1rem;
+}
+.confirm-accept { background-color: #2e9e4f; }
+.confirm-reject { background-color: #d62f2f; }
+#confirm-cancel { background-color: #777; }
