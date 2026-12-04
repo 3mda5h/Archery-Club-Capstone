@@ -1,9 +1,9 @@
 const table = document.getElementById("scorecard");
-const running_total_row = document.getElementById("running-total-row");
-const running_total_value = document.getElementById("running-total-value");
-const submit_button = document.getElementById("submit-scorecard-button");
-const submit_message = document.getElementById("submit-message");
-const scorecard_title = document.getElementById("scorecard-title");
+const runningTotalRow = document.getElementById("running-total-row");
+const runningTotalValue = document.getElementById("running-total-value");
+const submitButton = document.getElementById("submit-scorecard-button");
+const submitMessage = document.getElementById("submit-message");
+const scorecardTitle = document.getElementById("scorecard-title");
 const keypad = document.getElementById("keypad");
 
 // The server handler must read these exact names from the JSON body (see docs/design.md)
@@ -76,7 +76,7 @@ function buildTable() {
             row.append(td);
             cells[e][a] = cell;
         }
-        running_total_row.before(row);
+        runningTotalRow.before(row);
     }
 }
 
@@ -105,7 +105,7 @@ function updateRunningTotal() {
             total += tokenToScore(token);
         }
     }
-    running_total_value.textContent = total;
+    runningTotalValue.textContent = total;
 }
 
 // ---- Cursor + input ----------------------------------------------------
@@ -184,11 +184,11 @@ function collectEnds() {
 }
 
 function showMessage(text, isSuccess) {
-    submit_message.textContent = text;
-    submit_message.classList.toggle('success', isSuccess);
+    submitMessage.textContent = text;
+    submitMessage.classList.toggle('success', isSuccess);
 }
 
-submit_button.addEventListener('click', async () => {
+submitButton.addEventListener('click', async () => {
     if (scores.flat().includes(null)) {
         showMessage('Fill in every arrow before submitting.', false);
         return;
@@ -199,7 +199,7 @@ submit_button.addEventListener('click', async () => {
         [FIELD_ENDS]: collectEnds(),
     };
 
-    submit_button.disabled = true; //prevents double-submitting while the request is in flight
+    submitButton.disabled = true; //prevents double-submitting while the request is in flight
     showMessage('Submitting...', false);
 
     try {
@@ -220,7 +220,7 @@ submit_button.addEventListener('click', async () => {
         //fetch only throws on network failure (no signal, timeout, etc)
         showMessage('Could not reach the server. Check your connection and try again.', false);
     } finally {
-        submit_button.disabled = false;
+        submitButton.disabled = false;
     }
 });
 
@@ -229,7 +229,7 @@ if (session === null) {
     location.replace("./"); // nobody has joined yet, so go to the home page
 } else {
     const title = session.user_name + "'s scorecard";
-    scorecard_title.textContent = title;
+    scorecardTitle.textContent = title;
     document.title = title;
     buildTable();
     loadDraft();
