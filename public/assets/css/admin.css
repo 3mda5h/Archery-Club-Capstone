@@ -29,3 +29,9 @@ input { font-size: 1.3rem; padding: 0.5rem; }
     border: 1px solid #999;
     border-radius: 0.5rem;
 }
+
+.display-name {
+    margin-left: 0.5rem;
+    font-style: italic;
+    color: #777;
+}
