@@ -1,0 +1,28 @@
+# Runs the Go tests on every push and pull request.
+# Save as .github/workflows/test.yml in the repo.
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # If go.mod isn't at the repo root, uncomment and set the folder:
+    # defaults:
+    #   run:
+    #     working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod # if go.mod is in a subfolder, use e.g. api/go.mod
+          # also set cache-dependency-path: api/go.sum in that case
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test -race ./...
