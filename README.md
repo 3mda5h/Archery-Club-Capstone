@@ -193,6 +193,24 @@ You should see `connected to database` and then `listening on http://localhost:4
 
 Go to [http://localhost:4000](http://localhost:4000) in your browser. You should see the **Arrowscore** page with a name drop-down, an event code box and a **Join** button. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> in the terminal to stop the server.
 
+## Running the tests
+
+CI runs all tests automatically on every push and pull request, so you don't have to run them by hand. Running them locally first is optional, but it is faster than waiting for the check to finish. Run both commands from the repository root (the folder containing `main.go`).
+
+**Go tests** (no extra install needed):
+
+```powershell
+go test ./...
+```
+
+**JavaScript tests** (need [Node.js](https://nodejs.org) 22 or newer; install with `winget install OpenJS.NodeJS.LTS`, then close and reopen PowerShell):
+
+```powershell
+node --test "tests/js/*.test.js"
+```
+
+Keep the quotes around the JavaScript path. Node is only needed for these tests, not to run the app.
+
 ## Usage
 
 ### Pages
