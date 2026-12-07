@@ -73,6 +73,24 @@ To stop the server, click in the PowerShell window and press <kbd>Ctrl</kbd>+<kb
 
 That's it: you have a running system.
 
+## Running the tests
+
+CI runs all tests automatically on every push and pull request, so you don't have to run them by hand. Running them locally first is optional, but it is faster than waiting for the check to finish. Run both commands from the repository root (the folder containing `main.go`).
+
+**Go tests** (no extra install needed):
+
+```powershell
+go test ./...
+```
+
+**JavaScript tests** (need [Node.js](https://nodejs.org) 22 or newer; install with `winget install OpenJS.NodeJS.LTS`, then close and reopen PowerShell):
+
+```powershell
+node --test "tests/js/*.test.js"
+```
+
+Keep the quotes around the JavaScript path. Node is only needed for these tests, not to run the app.
+
 ## Usage
 
 ### Local pages

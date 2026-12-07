@@ -26,3 +26,10 @@ jobs:
 
       - name: Test
         run: go test -race ./...
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: JS unit tests
+        run: node --test "tests/js/*.test.js"

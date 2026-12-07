@@ -108,8 +108,9 @@ Do not disable lint rules inline without a comment explaining why.
 
 ### Runnning tests
 
-- **All tests:** TODO test comand
-- **A single file or test:** TODO single-test comand
+- **In CI:** the `test` workflow runs `go vet`, the Go tests and the JS tests automatically on every push and pull request. Check results on the PR's Checks tab.
+- **All tests locally (optional):** `go test ./...` and `node --test "tests/js/*.test.js"` (the JS tests need Node 22+; see README)
+- **A single file or test:** `go test ./internal/scorecard -run TestSumEnds -v` for Go, or `node --test tests/js/scoring.test.js` for JS
 
 ### Coverage
 

@@ -46,14 +46,6 @@ function updateKeypadHeight() {
     document.documentElement.style.setProperty('--keypad-height', keypad.offsetHeight + 'px');
 }
 
-//convert a scoring symbol (token) to its actual numeric value
-// M is a miss, worth 0. X is an inner ten, worth 10. The X itself is only tracked as a 'total X' count per end
-function tokenToScore(token) {
-    if (token === null || token === 'M') return 0;
-    if (token === 'X') return 10;
-    return Number(token);
-}
-
 // ---- Build the table ---------------------------------------------------\
 // dynamically builds HTML table with correct row and col nums
 function buildTable() {
@@ -99,13 +91,7 @@ function render() {
 }
 
 function updateRunningTotal() {
-    let total = 0;
-    for (const end of scores) {
-        for (const token of end) {
-            total += tokenToScore(token);
-        }
-    }
-    runningTotalValue.textContent = total;
+    runningTotalValue.textContent = calculateRunningTotal(scores);
 }
 
 // ---- Cursor + input ----------------------------------------------------
@@ -115,9 +101,7 @@ function updateRunningTotal() {
 function flatIndex() { return current.end * ARROWS_PER_END + current.arrow; }
 
 function moveCursorBy(step) {
-    const flat_index = current.end * ARROWS_PER_END + current.arrow + step; //Converts the cursor's two-part position (which end, which arrow) into a single number from 0 to # of arrows (ex 30), 
-    const clamped = Math.max(0, Math.min(TOTAL_ARROWS - 1, flat_index)); //converts 'flat' index to 2-part array index
-    current = { end: Math.floor(clamped / ARROWS_PER_END), arrow: clamped % ARROWS_PER_END };
+    current = moveCursor(current, step, ARROWS_PER_END, TOTAL_ARROWS);
 }
 
 function enterToken(token) {
@@ -163,40 +147,29 @@ function saveDraft() {
 function loadDraft() {
     try {
         const draft = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (!draft) return;
-        // a draft saved for a different person or event isn't theirs, so start fresh
-if (draft.user_name !== session.user_name || draft.event_code !== session.event_code) return;
-        // only trust the saved grid if its shape matches the current table
-        if (draft.scores?.length === NUM_ENDS &&
-            draft.scores.every(end => end.length === ARROWS_PER_END)) {
-            scores = draft.scores;
-            current = draft.current ?? current;
+        const restored = restoreDraft(draft, session, NUM_ENDS, ARROWS_PER_END);
+        if(restored){
+            scores = restored.scores;
+            current = restored.current ?? current;
         }
     } catch (e) { /* corrupt draft: start fresh */ }
 }
 
 // ---- Submit ------------------------------------------------------------
-function collectEnds() {
-    return scores.map(end => ({
-        arrows: end.map(tokenToScore),
-        total_x: end.filter(token => token === 'X').length,
-    }));
-}
-
 function showMessage(text, isSuccess) {
     submitMessage.textContent = text;
     submitMessage.classList.toggle('success', isSuccess);
 }
 
 submitButton.addEventListener('click', async () => {
-    if (scores.flat().includes(null)) {
+    if (!isComplete(scores)) {
         showMessage('Fill in every arrow before submitting.', false);
         return;
     }
 
     const body = {
         [FIELD_EVENT_CODE]: session.event_code,
-        [FIELD_ENDS]: collectEnds(),
+        [FIELD_ENDS]: collectEnds(scores),
     };
 
     submitButton.disabled = true; //prevents double-submitting while the request is in flight
@@ -209,13 +182,8 @@ submitButton.addEventListener('click', async () => {
             body: JSON.stringify(body),
         });
 
-        if (response.ok) {
-            showMessage('Scorecard submitted!', true);
-        } else if (response.status === 401) {
-            showMessage('Wrong event code.', false);
-        } else {
-            showMessage('Something went wrong (error ' + response.status + '). Please try again.', false);
-        }
+        const { text, isSuccess } = messageForStatus(response.status);
+        showMessage(text, isSuccess);
     } catch (error) {
         //fetch only throws on network failure (no signal, timeout, etc)
         showMessage('Could not reach the server. Check your connection and try again.', false);
