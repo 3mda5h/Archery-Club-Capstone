@@ -1,30 +1,68 @@
-# Archery Club Capstone Project
+# Arrowscore: OSU Archery Club Scoring App
 
-This project is a scoring webapp and database for the Oregon State University Archery Club. 
+A scoring web app and database for the Oregon State University Archery Club. Members pick their name, join an event, enter raw arrow scores on their phone and submit them; officers manage members, events and security settings from an admin page.
 
-## Project objectives:
-### Front end:
-- A public, very mobile-friendly web UI where users can select a competition/event, enter their raw arrow scores and submit to the database, view their past scores and their running average, and view their place in a club-wide leaderboard for each competition
-  - These pages will be publicly available and require no individual login (no account) to reduce friction for users. However, there will be a reasonably secure system so that only Archery Club members can submit their scores to the database. Likely a password told to members at practice + rate-limiting to prevent brute-force + only allowing submissions during club practice hours + avoid page showing up on Google.
-  - Ideally, the scoring page should support double-scoring, where each archer can (optionally) be scored by two other archers to avoid mistakes or cheating. In this case the UI should easily allow for switching between multiple scorecards.
-Pages should also use browser caching to save scores and other user-selected data in case internet connection is lost or page is accidentally reloaded. User's name should be stored long-term as well so they don't have to re-select it every time
-  - Pages should also be lightweight and be able load reasonably quickly when internet connection isn't great.
-- An admin page only accessible to club officers that will allow for addition and bulk removal of members, editing scores after they are submitted in case of error, changing the score-submission/admin password + managing other security features, and any other configurations needed
-Accessible via a password known only by club officers, protected by rate limiting
- 
-### Back end:
-- Server-side logic for team-making, competition-specific scoring, leaderboards, averages, pin achievements, etc
-- A database backend that maps members to their scorecards for all events they have participated in
+> **Status: early development.** The pages, officer login and scorecard submission work end to end against Supabase, but several pieces still use test values. See [What works today](#what-works-today).
 
-### General goals:
-- Needs to be highly configurable via UI, allowing future archery club officers with no technical knowledge to change things to fit with current competition rules/conditions
-- Needs to be hosted somewhere STABLE and CHEAP so future club officers can continue to use it. (AWS? maybe OSU can host?)
+## Contents
+
+- [Project goals](#project-goals)
+- [What works today](#what-works-today)
+- [Tech stack](#tech-stack)
+- [Quickstart (Windows)](#quickstart-windows)
+- [Quickstart (Linux)](#quickstart-linux)
+- [Usage](#usage)
+- [Database](#database)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [Project structure](#project-structure)
+- [Documentation](#documentation)
+- [Contributing](#contributing)
+
+## Project goals
+
+### Front end
+
+- **Public, mobile-first scoring pages.** Members select a competition, enter their raw arrow scores, view past scores and their running average, and see where they place on a club-wide leaderboard for each competition.
+  - **No individual accounts**, to keep friction low. Instead, a shared member password told to members at practice, rate limiting against brute force, submissions only while an officer has opened an event, and pages kept out of search engines.
+  - **Double scoring** (optional): each archer can be scored by two other archers to catch mistakes or cheating, so the UI must make it easy to switch between several scorecards.
+  - **Offline resilience**: scores and selections are cached in the browser in case the connection drops or the page reloads, and the member's name is remembered long term.
+  - **Lightweight** pages that load quickly on a weak outdoor cell connection.
+- **Officer admin page**, protected by a separate officer password and rate limiting: add and bulk-remove members, correct submitted scores, change the member and admin passwords, and manage other settings.
+
+### Back end
+
+- Server-side logic for team-making, competition-specific scoring, leaderboards, averages, pin achievements, etc.
+- A relational database that maps members to their scorecards for every event they have taken part in.
+
+### General
+
+- **Configurable from the UI**, so future officers with no technical background can adapt it to current competition rules.
+- **Stable, cheap hosting** that future officers can keep running: Vercel for the server and Supabase for the database, under club-owned accounts.
+
+## What works today
+
+| Area | State |
+|-|-|
+| Home page (`/`) | Pick your name and enter an event code; your choice is remembered and you're sent to the scorecard. The name list uses placeholder names until `GET /api/members` exists, the event code isn't checked yet, and **Add Me!** doesn't send anything yet. |
+| Scorecard page (`/scorecard.html`) | Enter arrow scores by end; the draft is saved in the browser and submitted to `POST /api/scorecards`. |
+| Scorecard API | Saves the scorecard and its ends to Supabase in one transaction. Event, member, bow, distance and target size are **hard-coded test values** (event `1`, member `emily`) in `internal/scorecard/scorecard.go`. |
+| Officer login (`/admin.html`) | Working: bcrypt-checked password, 8-hour HttpOnly cookie, 5 wrong tries per IP per 15 minutes. Sessions are kept in memory, so they're lost on restart. Details in [docs/auth.md](docs/auth.md). |
+| Admin tools, leaderboards, averages, member password | Not built yet. |
+
+## Tech stack
+
+- **Backend:** Go (standard-library `net/http`), [`pgx`](https://github.com/jackc/pgx) for Postgres
+- **Frontend:** plain HTML, CSS and JavaScript in `public/`, no build step
+- **Database:** PostgreSQL on [Supabase](https://supabase.com)
+- **Hosting:** [Vercel](https://vercel.com) (server and static pages)
+- **CI:** GitHub Actions (`go vet` and `go test`), plus CodeRabbit AI review on pull requests
 
 ## Quickstart (Windows)
 
-These steps take you from a clean clone to a running local server on Windows 10 or 11. Commands are for **PowerShell** (press <kbd>Win</kbd>, type `PowerShell`, press <kbd>Enter</kbd>).
+These steps take you from a clean clone to a running local server on Windows 10 or 11. Commands are for **PowerShell** (press <kbd>Win</kbd>, type `PowerShell`, press <kbd>Enter</kbd>). On Linux, see [Quickstart (Linux)](#quickstart-linux).
 
-### 1\. Install Git and Go
+### 1. Install Git and Go
 
 The quickest way is with `winget`, which ships with Windows 10 (1809+) and Windows 11:
 
@@ -33,7 +71,7 @@ winget install --id Git.Git -e
 winget install --id GoLang.Go -e
 ```
 
-Alternatively, download and run the installers from [git-scm.com](https://git-scm.com/download/win) and [go.dev/dl](https://go.dev/dl/) (pick the `windows-amd64.msi`, or `windows-arm64.msi` on ARM laptops), accepting the defaults.
+Alternatively, download and run the installers from [git-scm.com](https://git-scm.com/download/win) and [go.dev/dl](https://go.dev/dl/) (pick `windows-amd64.msi`, or `windows-arm64.msi` on ARM laptops), accepting the defaults.
 
 **Close and reopen PowerShell** after installing so the new `PATH` takes effect, then check both tools:
 
@@ -42,49 +80,221 @@ git --version
 go version
 ```
 
-`go version` should print `go1.26.8` or newer. If you already have an older Go (1.21 or later) installed, that is fine: the first time you run the project, Go automatically downloads the toolchain version that `go.mod` asks for (this needs an internet connection).
+`go version` should print `go1.26.8` or newer. If you already have Go 1.21 or later, that's fine: the first time you run the project, Go downloads the toolchain version that `go.mod` asks for (this needs an internet connection).
 
-### 2\. Clone the repository
+### 2. Clone the repository
 
 ```powershell
-cd $HOME\\Documents
+cd $HOME\Documents
 git clone https://github.com/3mda5h/Archery-Club-Capstone.git
 cd Archery-Club-Capstone
 ```
 
-### 3\. Run the server
+### 3. Create your `.env` file
 
-From the repository root (the folder containing `main.go`), download the dependencies once (needs internet), then start the server:
+The server reads its settings from a `.env` file in the repository root. It is gitignored and must never be committed.
 
 ```powershell
-go mod tidy
+Copy-Item .env.example .env
+notepad .env
+```
+
+Fill in:
+
+| Variable | Required? | What it is |
+|-|-|-|
+| `DATABASE_URL` | **Yes.** The server exits at startup without it. | Supabase Postgres connection string. In Supabase: **Connect → Transaction pooler** (port `6543`). Ask a teammate for the database password through the team's private channel. |
+| `ADMIN_PASSWORD` | No | Password officers use on `/admin.html`. Use a long passphrase (72 bytes max). If unset, admin login is disabled. |
+
+### 4. Run the server
+
+From the repository root (the folder containing `main.go`):
+
+```powershell
+go mod download
 go run .
 ```
 
-The server prints `listening on http://localhost:4000` when it starts. If you haven't set up a `.env` file it also warns that admin login is disabled; see [docs/auth.md](docs/auth.md).
+`go mod download` fetches dependencies and is only needed once (it needs internet). When the server is up it prints:
 
-The first time, **Windows Defender Firewall** may ask whether to allow the program to communicate on networks. For local development only, you can click **Cancel**; `localhost` still works. 
+```
+connected to database
+listening on http://localhost:4000
+```
 
-### 4\. Open the app
+If you see `database: DATABASE_URL is not set` or `connect to database: ...`, check the value in `.env`. If `ADMIN_PASSWORD` is missing, the server also warns that admin login is disabled.
 
-Go to [http://localhost:4000](http://localhost:4000) in your browser. You should see a page titled **Test Scorecard** with a grid of score inputs and an orange **Submit Scorecard** button.
+The first time, **Windows Defender Firewall** may ask whether to allow the program to communicate on networks. For local development you can click **Cancel**; `localhost` still works.
+
+### 5. Open the app
+
+Go to [http://localhost:4000](http://localhost:4000). You should see the **Arrowscore** page with a name drop-down, an event code box and a **Join** button. Pick any name, type any event code and press **Join** to reach the scorecard.
 
 To stop the server, click in the PowerShell window and press <kbd>Ctrl</kbd>+<kbd>C</kbd>.
 
-That's it: you have a running system.
+## Quickstart (Linux)
+
+These steps work on any modern distribution. Run the commands in a terminal.
+
+### 1. Install Git and Go
+
+Install Git with your package manager:
+
+```bash
+sudo apt install git        # Debian, Ubuntu, Mint
+sudo dnf install git        # Fedora
+sudo pacman -S git          # Arch
+```
+
+For Go, you need **1.21 or newer**. With 1.21+, Go downloads the exact version that `go.mod` asks for the first time you run the project (this needs internet). Distribution packages are fine if they're new enough (`sudo apt install golang-go`, `sudo dnf install golang` or `sudo pacman -S go`), but some, such as Debian 12's, are older than 1.21. To check or to be safe, install the official release from [go.dev/dl](https://go.dev/dl/) instead (use `linux-arm64` in place of `linux-amd64` on ARM machines):
+
+```bash
+curl -LO https://go.dev/dl/go1.26.8.linux-amd64.tar.gz
+sudo rm -rf /usr/local/go && sudo tar -C /usr/local -xzf go1.26.8.linux-amd64.tar.gz
+echo 'export PATH=$PATH:/usr/local/go/bin' >> ~/.profile
+source ~/.profile
+```
+
+Check both tools:
+
+```bash
+git --version
+go version
+```
+
+### 2. Clone the repository
+
+```bash
+git clone https://github.com/3mda5h/Archery-Club-Capstone.git
+cd Archery-Club-Capstone
+```
+
+### 3. Create your `.env` file
+
+```bash
+cp .env.example .env
+nano .env        # or any editor you like
+```
+
+Fill in `DATABASE_URL` (required) and optionally `ADMIN_PASSWORD`. They're the same settings as on Windows; see the [table in the Windows steps](#3-create-your-env-file).
+
+### 4. Run the server
+
+From the repository root:
+
+```bash
+go mod download
+go run .
+```
+
+You should see `connected to database` and then `listening on http://localhost:4000`. If you see a `database:` error instead, check the value of `DATABASE_URL` in `.env`.
+
+### 5. Open the app
+
+Go to [http://localhost:4000](http://localhost:4000) in your browser. You should see the **Arrowscore** page with a name drop-down, an event code box and a **Join** button. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> in the terminal to stop the server.
 
 ## Usage
 
-### Local pages
+### Pages
 
-|URL|Page|
-|-|-|
-|`http://localhost:4000/`|Test scorecard (`public/index.html`)|
-|`http://localhost:4000/admin.html`|Officer login (`public/admin.html`)|
+| Local URL | Page | File |
+|-|-|-|
+| `http://localhost:4000/` | Home: choose your name and join an event | `public/index.html` |
+| `http://localhost:4000/scorecard.html` | Score entry and submission | `public/scorecard.html` |
+| `http://localhost:4000/admin.html` | Officer login | `public/admin.html` |
 
-Locally, include the `.html` extension. 
+Locally, include the `.html` extension. In production, Vercel's `cleanUrls` setting means `/scorecard` and `/admin` also work.
+
+### API
+
+All bodies are JSON.
+
+| Method & path | Access | Purpose |
+|-|-|-|
+| `POST /api/scorecards` | public (for now) | Save a scorecard. Body: `{"event_code": "...", "ends": [{"arrows": [10, 9, 8], "total_x": 1}, ...]}`. Each end must have 3 to 6 arrows. Returns `201` with `{"id", "final_score"}`. |
+| `POST /api/admin/login` | public | Officer login with `{"password"}` |
+| `POST /api/admin/logout` | public | Officer logout |
+| `GET /api/admin/me` | officer | Check whether the officer login is still valid |
+
+Response codes for the admin endpoints are in [docs/auth.md](docs/auth.md). All `POST` endpoints reject cross-site requests (CSRF protection via Go's `http.CrossOriginProtection`).
 
 ### How the server decides what to serve
 
-`main.go` checks the `PORT` environment variable. Vercel sets it in production; on your machine it is normally unset, so the server listens on port **4000** and serves the `public/` folder. In production, Vercel serves `public/` itself.
+`main.go` checks the `PORT` environment variable. Vercel sets it in production; on your machine it's normally unset, so the server listens on port **4000** and serves the `public/` folder itself. In production, Vercel serves `public/` and the Go server only handles `/api/...`. The same check turns on secure (HTTPS-only) cookies and reading the client IP from `X-Forwarded-For` in production.
 
+## Database
+
+The database is Postgres on Supabase. The main tables are `member`, `event`, `preset`, `scorecard` and `end` (one row per end, up to six arrow columns).
+
+- [`db/schema.sql`](db/schema.sql) is the full current schema, for reference.
+- [`db/migrations/`](db/migrations/) holds numbered changes. Each `NNN_name.sql` has a matching `NNN_name.down.sql` that reverses it.
+- Migrations are run **by hand**, in numeric order, in the Supabase SQL Editor or with `psql`. To roll back, run the down files in reverse order.
+- Schema changes go in a new numbered migration (with a tested down file), never by editing an existing one.
+
+The scorecard endpoint currently expects an event with id `1` and a member with `user_name = 'emily'` to exist.
+
+## Testing
+
+```powershell
+go vet ./...
+go test ./...
+```
+
+To run one package or one test:
+
+```powershell
+go test ./internal/auth
+go test ./internal/auth -run TestNew_AppliesDefaults
+```
+
+CI ([`.github/workflows/test.yml`](.github/workflows/test.yml)) runs `go vet ./...` and `go test -race ./...` on every push and pull request. The race detector needs a C compiler. On Linux, install `gcc` (for example `sudo apt install gcc`) and run `go test -race ./...` locally to match CI. On Windows it's easiest to leave `-race` to CI.
+
+## Deployment
+
+- **Vercel** builds and hosts the app from `main`. Every pull request gets a preview deploy through Vercel's GitHub integration.
+- Set `DATABASE_URL` and `ADMIN_PASSWORD` as Vercel environment variables. Never put real values in the repo.
+- [`vercel.json`](vercel.json) adds `X-Robots-Tag: noindex, nofollow` to every response so the site stays out of search engines, and a short cache time for `/assets/`.
+- **Rollback:** promote the previous Vercel deployment. A deploy rollback does not undo a database migration; run the matching down migration if needed.
+
+More detail, including hosting risks such as Supabase's free tier pausing after a week of inactivity, is in [docs/design.md](docs/design.md#deployment) and [docs/risks.md](docs/risks.md).
+
+## Project structure
+
+```
+.
+├── main.go                  # Entry point: loads .env, connects to the DB, registers routes
+├── internal/
+│   ├── auth/                # Officer login, admin cookie, per-IP rate limiting (+ tests)
+│   ├── db/                  # Postgres connection pool setup
+│   └── scorecard/           # POST /api/scorecards
+├── public/                  # Static pages served to browsers
+│   ├── index.html           # Home / join page
+│   ├── scorecard.html       # Score entry
+│   ├── admin.html           # Officer login
+│   └── assets/              # CSS and JS for each page
+├── db/
+│   ├── schema.sql           # Current full schema (reference)
+│   └── migrations/          # Numbered up/down migrations
+├── docs/                    # Requirements, design, auth and risk docs
+├── .env.example             # Every environment variable, with placeholders
+├── vercel.json              # Vercel config (clean URLs, noindex, caching)
+├── agents.md                # Project context to paste into AI tools
+└── contributing.md          # Team workflow and Definition of Done
+```
+
+## Documentation
+
+- [docs/requirements.md](docs/requirements.md): problem statement and functional/non-functional requirements
+- [docs/design.md](docs/design.md): architecture, data model, interfaces and deployment
+- [docs/auth.md](docs/auth.md): officer login, rate limiting and the auth API
+- [docs/risks.md](docs/risks.md): ranked project risks and external prerequisites
+- [agents.md](agents.md): short project context for AI coding assistants
+
+## Contributing
+
+See [contributing.md](contributing.md) for branching, commit message format (Conventional Commits), pull request review and the Definition of Done.
+
+- Bugs and feature requests: open a GitHub issue
+- Questions about the code: open a GitHub discussion
+- Questions about the OSU Archery Club: archery@oregonstate.edu
+- Primary long-term maintainer: [3mda5h](https://github.com/3mda5h)
