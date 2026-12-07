@@ -44,12 +44,9 @@ func Routes(mux *http.ServeMux, db *pgxpool.Pool) {
 			return
 		}
 
-		// The end table has columns for 3 to 6 arrows.
-		for i, e := range req.Ends {
-			if len(e.Arrows) < 3 || len(e.Arrows) > 6 {
-				http.Error(w, fmt.Sprintf("end %d must have 3 to 6 arrows", i+1), http.StatusBadRequest)
-				return
-			}
+		if err := validate(req); err != nil{
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
 		}
 
 		id, total, err := save(r.Context(), db, req)
@@ -67,16 +64,41 @@ func Routes(mux *http.ServeMux, db *pgxpool.Pool) {
 	})
 }
 
-// save adds up the score and inserts the scorecard and its ends in one
-// transaction, so a failure part way through saves nothing.
-func save(ctx context.Context, db *pgxpool.Pool, req Request) (int64, int, error) {
-	total, totalX := 0, 0
-	for _, e := range req.Ends {
+// sumEnds adds up every arrow and every per-end X count.
+func sumEnds(ends []End) (total, totalX int) {
+	for _, e := range ends {
 		for _, a := range e.Arrows {
 			total += a
 		}
 		totalX += e.TotalX
 	}
+	return total, totalX
+}
+
+// validate checks the request before anything touches the database.
+func validate(req Request) error {
+	for i, e := range req.Ends {
+		if len(e.Arrows) < 3 || len(e.Arrows) > 6 {
+			return fmt.Errorf("end %d must have 3 to 6 arrows", i+1)
+		}
+	}
+	return nil
+}
+
+// arrowSlots spreads arrows into the 6 arrow columns; unused ones stay nil (NULL).
+// Callers must check there are at most 6 arrows first (validate does).
+func arrowSlots(arrows []int) [6]*int {
+	var slots [6]*int
+	for j := range arrows {
+		slots[j] = &arrows[j]
+	}
+	return slots
+}
+
+// save adds up the score and inserts the scorecard and its ends in one
+// transaction, so a failure part way through saves nothing.
+func save(ctx context.Context, db *pgxpool.Pool, req Request) (int64, int, error) {
+	total, totalX := sumEnds(req.Ends)
 
 	tx, err := db.Begin(ctx)
 	if err != nil {
@@ -105,10 +127,7 @@ func save(ctx context.Context, db *pgxpool.Pool, req Request) (int64, int, error
 	// "end" is a reserved word in SQL, so it must be quoted.
 	for i, e := range req.Ends {
 		// Spread the arrows into the 6 arrow columns; unused ones stay NULL.
-		var slots [6]*int
-		for j := range e.Arrows {
-			slots[j] = &e.Arrows[j]
-		}
+		slots := arrowSlots(e.Arrows)
 
 		_, err = tx.Exec(ctx, `
 			INSERT INTO "end" (scorecard_fk, end_number, arrow_1, arrow_2, arrow_3,
