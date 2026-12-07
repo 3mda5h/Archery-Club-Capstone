@@ -30,7 +30,7 @@ Go (CI runs `go vet` and `go test -race` on every push and PR, per `.github/work
 
 If `-race` fails on Windows because no C compiler is installed, use `go test ./...` locally. CI still runs `-race`.
 
-Front end (`public/`, not yet run in CI):
+Front end (`public/`):
 
 Note: Our team has not yet settled on a formatter and linter as of 12/6/2026. However, we will likely use these below. 
 
@@ -38,6 +38,7 @@ Note: Our team has not yet settled on a formatter and linter as of 12/6/2026. Ho
 - JS lint: `npx eslint public`
 - CSS lint: `npx stylelint "public/**/*.css"`
 - HTML lint: `npx htmlhint "public/**/*.html"`
+- Scorecard Tests: `node --test "tests/js/*.test.js"` (the JS tests need Node 22+; see README)
 
 Add each tool's config file at the repo root in the PR that introduces it. Do not disable a lint rule inline without a comment explaining why.
 
