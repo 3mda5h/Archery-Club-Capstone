@@ -41,7 +41,7 @@ function moveCursor(current, step, arrowsPerEnd, totalArrows) {
 // Returns { scores, current } if the saved draft is usable, otherwise null.
 function restoreDraft(draft, session, numEnds, arrowsPerEnd) {
     if (!draft) return null;
-    if (draft.user_name !== session.user_name || draft.event_code !== session.event_code) return null;
+    if (draft.display_name !== session.display_name || draft.event_code !== session.event_code) return null;
     if (!Array.isArray(draft.scores) || draft.scores.length !== numEnds) return null;
     if (!draft.scores.every(end => Array.isArray(end) && end.length === arrowsPerEnd)) return null;
     return { scores: draft.scores, current: draft.current ?? null };
