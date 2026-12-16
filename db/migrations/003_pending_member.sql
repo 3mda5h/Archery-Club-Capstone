@@ -3,8 +3,8 @@
 -- case-insensitively.
 BEGIN;
 
-ALTER TABLE member DROP CONSTRAINT member_user_name_key;
 ALTER TABLE member RENAME COLUMN user_name TO display_name;
+ALTER TABLE member RENAME CONSTRAINT member_user_name_key TO member_display_name_key;
 CREATE UNIQUE INDEX member_display_name_lower_idx
   ON member (lower(display_name)); -- case insensitive
 
