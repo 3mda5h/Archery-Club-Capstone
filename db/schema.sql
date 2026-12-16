@@ -4,10 +4,13 @@
 CREATE TABLE member (
   id             bigserial PRIMARY KEY,
   full_name      text NOT NULL,
-  user_name      text NOT NULL UNIQUE,
+  display_name      text NOT NULL,
   date_joined    date NOT NULL,
   last_submitted date
 );
+
+CREATE UNIQUE INDEX member_display_name_lower_idx
+  ON member (lower(display_name));
 
 CREATE TABLE event (
   id         bigserial PRIMARY KEY,
