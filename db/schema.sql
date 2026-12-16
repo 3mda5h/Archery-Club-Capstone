@@ -12,6 +12,16 @@ CREATE TABLE member (
 CREATE UNIQUE INDEX member_display_name_lower_idx
   ON member (lower(display_name));
 
+CREATE TABLE pending_member (
+  id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  full_name    text NOT NULL,
+  display_name text NOT NULL,
+  requested_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE UNIQUE INDEX pending_member_display_name_lower_idx
+  ON pending_member (lower(display_name));
+
 CREATE TABLE event (
   id         bigserial PRIMARY KEY,
   event_type varchar NOT NULL CHECK (event_type IN ('tournament', 'league_comp', 'pinshoot'))
