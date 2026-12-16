@@ -107,7 +107,7 @@ func save(ctx context.Context, db *pgxpool.Pool, req Request) (int64, int, error
 	defer tx.Rollback(ctx) // does nothing after a successful Commit
 
 	var memberID int64
-	err = tx.QueryRow(ctx, `SELECT id FROM member WHERE lower(display_name) = lower($1)`, testDisplayName).Scan(&memberID)
+	err = tx.QueryRow(ctx, `SELECT id FROM member WHERE display_name = $1`, testDisplayName).Scan(&memberID)
 	if err != nil {
 		return 0, 0, fmt.Errorf("find member %q: %w", testDisplayName, err)
 	}
