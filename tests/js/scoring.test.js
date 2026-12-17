@@ -7,8 +7,8 @@ const {
 
 const emptyGrid = () => Array.from({ length: 6 }, () => Array(5).fill(null));
 const filledGrid = (token) => Array.from({ length: 6 }, () => Array(5).fill(token));
-const session = { user_name: 'emily', event_code: 'abc' };
-const draftWith = (overrides) => ({ user_name: 'emily', event_code: 'abc', scores: emptyGrid(), ...overrides });
+const session = { display_name: 'emily', event_code: 'abc' };
+const draftWith = (overrides) => ({ display_name: 'emily', event_code: 'abc', scores: emptyGrid(), ...overrides });
 
 // ---- tokenToScore ----
 test('tokenToScore: null and M are 0', () => {
@@ -105,7 +105,7 @@ test('moveCursor: moves within an end', () => {
 
 // ---- restoreDraft ----
 test('restoreDraft rejects a draft saved for someone else', () => {
-    assert.equal(restoreDraft(draftWith({ user_name: 'george' }), session, 6, 5), null);
+    assert.equal(restoreDraft(draftWith({ display_name: 'george' }), session, 6, 5), null);
 });
 
 test('restoreDraft accepts a matching draft', () => {

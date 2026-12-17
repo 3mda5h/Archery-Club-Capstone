@@ -3,7 +3,7 @@ const memberSelect = document.getElementById("member");
 const eventCodeInput = document.getElementById("event-code");
 const statusMessage = document.getElementById("status");
 
-const MEMBERS_URL = "/api/members"; // should return [{ id, user_name }, ...] (public names only)
+const MEMBERS_URL = "/api/members"; // should return [{ id, display_name }, ...] (public names only)
 const SESSION_KEY = "arrowscore.session"; // read by score.js on the scorecard page
 const SCORECARD_PAGE = "scorecard.html";
 
@@ -15,10 +15,10 @@ const addMeCancel = document.getElementById("add-me-cancel");
 // TEMP: only used while GET /api/members doesn't exist yet (the server answers 404).
 // Delete this list and the 404 check in loadMembers() once that endpoint is built.
 const PLACEHOLDER_MEMBERS = [
-    { id: 1, user_name: "Emily" },
-    { id: 2, user_name: "George" },
-    { id: 3, user_name: "David" },
-    { id: 4, user_name: "Aidan" },
+    { id: 1, display_name: "Emily" },
+    { id: 2, display_name: "George" },
+    { id: 3, display_name: "David" },
+    { id: 4, display_name: "Aidan" },
 ];
 
 openAddMe.addEventListener("click", () => addMeDialog.showModal());
@@ -56,11 +56,11 @@ async function loadMembers(){
 }
 
 function fillMemberSelect(members, saved_id) {
-    const sorted = [...members].sort((a, b) => a.user_name.localeCompare(b.user_name));
+    const sorted = [...members].sort((a, b) => a.display_name.localeCompare(b.display_name));
     //new Option(text, value) sets the text safely, so a name can't inject HTML
     memberSelect.replaceChildren(new Option("Choose your name", ""));
     for (const member of sorted) {
-        memberSelect.add(new Option(member.user_name, member.id));
+        memberSelect.add(new Option(member.display_name, member.id));
     }
     if (saved_id !== null && sorted.some(member => member.id === saved_id)) {
         memberSelect.value = String(saved_id);
@@ -80,7 +80,7 @@ form.addEventListener("submit", (event) => {
     try {
         localStorage.setItem(SESSION_KEY, JSON.stringify({
             member_id: Number(memberSelect.value),
-            user_name: memberSelect.selectedOptions[0].textContent,
+            display_name: memberSelect.selectedOptions[0].textContent,
             event_code,
         }));
     } catch (e) {

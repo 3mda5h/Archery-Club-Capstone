@@ -192,7 +192,7 @@ erDiagram
                date date }
     member { bigint id PK
              text full_name
-             text user_name
+             text display_name
              date date_joined
              date last_submitted }
     scorecard { bigint id PK

@@ -23,12 +23,12 @@ let scores = Array.from({ length: NUM_ENDS }, () => Array(ARROWS_PER_END).fill(n
 let current = { end: 0, arrow: 0 }; //tuple, tracks current cell user is focused on
 const cells = []; // cells are the html <button> elements
 
-// The home page saves { member_id, user_name, event_code } before sending the user here
+// The home page saves { member_id, display_name, event_code } before sending the user here
 // Returns null if nobody has joined yet
 function loadSession() {
     try {
         const saved = JSON.parse(localStorage.getItem(SESSION_KEY));
-        if (saved?.user_name && saved?.event_code) return saved;
+        if (saved?.display_name && saved?.event_code) return saved;
     } catch (e) { /* missing or corrupt: treat as not joined */ }
     return null;
 }
@@ -139,7 +139,7 @@ keypad.addEventListener('click', (event) => {
 function saveDraft() {
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            user_name: session.user_name, event_code: session.event_code, scores, current,
+            display_name: session.display_name, event_code: session.event_code, scores, current,
         }));
     } catch (e) { /* storage full or blocked (private mode): just skip caching */ }
 }
@@ -196,7 +196,7 @@ submitButton.addEventListener('click', async () => {
 if (session === null) {
     location.replace("./"); // nobody has joined yet, so go to the home page
 } else {
-    const title = session.user_name + "'s scorecard";
+    const title = session.display_name + "'s scorecard";
     scorecardTitle.textContent = title;
     document.title = title;
     buildTable();

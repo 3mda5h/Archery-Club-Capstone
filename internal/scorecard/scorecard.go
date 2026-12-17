@@ -14,11 +14,11 @@ import (
 // Test values until events, members, and bows come from the request.
 // They match the test event (id 1) and test member already in Supabase.
 const (
-	testEventID    = 1
-	testDistanceYd = 20
-	testTargetCm   = 40
-	testUsername   = "emily"
-	testBow        = "recurve"
+	testEventID     = 1
+	testDistanceYd  = 20
+	testTargetCm    = 40
+	testDisplayName = "emily"
+	testBow         = "recurve"
 )
 
 // End is one end: its arrow scores in order and how many were X's.
@@ -44,7 +44,7 @@ func Routes(mux *http.ServeMux, db *pgxpool.Pool) {
 			return
 		}
 
-		if err := validate(req); err != nil{
+		if err := validate(req); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
@@ -107,9 +107,9 @@ func save(ctx context.Context, db *pgxpool.Pool, req Request) (int64, int, error
 	defer tx.Rollback(ctx) // does nothing after a successful Commit
 
 	var memberID int64
-	err = tx.QueryRow(ctx, `SELECT id FROM member WHERE user_name = $1`, testUsername).Scan(&memberID)
+	err = tx.QueryRow(ctx, `SELECT id FROM member WHERE display_name = $1`, testDisplayName).Scan(&memberID)
 	if err != nil {
-		return 0, 0, fmt.Errorf("find member %q: %w", testUsername, err)
+		return 0, 0, fmt.Errorf("find member %q: %w", testDisplayName, err)
 	}
 
 	var id int64

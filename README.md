@@ -249,7 +249,7 @@ The database is Postgres on Supabase. The main tables are `member`, `event`, `pr
 - Migrations are run **by hand**, in numeric order, in the Supabase SQL Editor or with `psql`. To roll back, run the down files in reverse order.
 - Schema changes go in a new numbered migration (with a tested down file), never by editing an existing one.
 
-The scorecard endpoint currently expects an event with id `1` and a member with `user_name = 'emily'` to exist.
+The scorecard endpoint currently expects an event with id `1` and a member with `display_name = 'emily'` to exist.
 
 ## Testing
 

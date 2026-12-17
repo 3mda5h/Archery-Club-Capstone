@@ -4,10 +4,23 @@
 CREATE TABLE member (
   id             bigserial PRIMARY KEY,
   full_name      text NOT NULL,
-  user_name      text NOT NULL UNIQUE,
+  display_name      text NOT NULL UNIQUE,
   date_joined    date NOT NULL,
   last_submitted date
 );
+
+CREATE UNIQUE INDEX member_display_name_lower_idx
+  ON member (lower(display_name));
+
+CREATE TABLE pending_member (
+  id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  full_name    text NOT NULL,
+  display_name text NOT NULL,
+  requested_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE UNIQUE INDEX pending_member_display_name_lower_idx
+  ON pending_member (lower(display_name));
 
 CREATE TABLE event (
   id         bigserial PRIMARY KEY,
