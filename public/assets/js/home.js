@@ -75,10 +75,6 @@ addMeDialog.addEventListener("close", () => {
 // fields, including the password, are always cleared.
 addMeDialog.addEventListener("close", () => addMeForm.reset());
 
-function showStatus(text){
-    statusMessage.textContent = text;
-}
-
 // the name chosen last time, so user doesn't have to re-select
 function loadSavedMemberId(){
     try{
