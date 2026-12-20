@@ -57,8 +57,10 @@ addMeForm.addEventListener("submit", async (e) => {
             signal: controller.signal, 
         });
         if (!response.ok) {
-            const body = await response.json().catch(() => ({}));
-            if (controller.signal.aborted) return; // dialog closed or timed out meanwhile
+            const body = await response.json().catch((err) => {
+                if (err.name === "AbortError") throw err; // let the outer catch handle it
+                return {}; // body wasn't JSON, so fall back to the generic message
+            });
             setAddMeStatus(body.error ?? "Something went wrong. Try again.", true);
             return; // keep the dialog open so they can fix it
         }
