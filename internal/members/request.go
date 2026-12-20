@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
 	"strings"
@@ -14,9 +15,10 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+// make sure these match front end char limits in html
 const (
-	maxFullNameLen    = 100
-	maxDisplayNameLen = 30
+	maxFullNameLen    = 60
+	maxDisplayNameLen = 20
 )
 
 // Request is the JSON body of POST /api/members/request.
@@ -86,10 +88,10 @@ func validate(req Request) string {
 	}
 	// Count characters, not bytes, so names with accents aren't penalized.
 	if utf8.RuneCountInString(req.FullName) > maxFullNameLen {
-		return "That full name is too long."
+		return fmt.Sprintf("That full name is too long (%d characters max).", maxFullNameLen)
 	}
 	if utf8.RuneCountInString(req.DisplayName) > maxDisplayNameLen {
-		return "That display name is too long (30 characters max)."
+		return fmt.Sprintf("That display name is too long (%d characters max).", maxDisplayNameLen)
 	}
 	return ""
 }
