@@ -105,7 +105,7 @@ Fill in:
 |-|-|-|
 | `DATABASE_URL` | **Yes.** The server exits at startup without it. | Supabase Postgres connection string. In Supabase: **Connect → Transaction pooler** (port `6543`). Ask a teammate for the database password through the team's private channel. |
 | `ADMIN_PASSWORD` | No | Password officers use on `/admin.html`. Use a long passphrase (72 bytes max). If unset, admin login is disabled. |
-| `ADMIN_PASSWORD` | No | Password members use to add their name to the database. Use a long passphrase. If unset, members cannot be added |
+| `MEMBER_PASSWORD` | No | Password members use to add their name to the database. Use a long passphrase. If unset, members cannot be added |
 
 ### 4. Run the server
 
