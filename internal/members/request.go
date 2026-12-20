@@ -3,6 +3,7 @@ package members
 
 import (
 	"context"
+	"crypto/subtle"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -29,7 +30,7 @@ type Request struct {
 }
 
 // Routes registers the "add me" endpoint.
-func Routes(mux *http.ServeMux, db *pgxpool.Pool) {
+func Routes(mux *http.ServeMux, db *pgxpool.Pool, memberPassword string) {
 	mux.HandleFunc("POST /api/members/request", func(w http.ResponseWriter, r *http.Request) {
 		// Refuse bodies bigger than 4 KB; real requests are tiny.
 		r.Body = http.MaxBytesReader(w, r.Body, 4<<10)
@@ -40,8 +41,11 @@ func Routes(mux *http.ServeMux, db *pgxpool.Pool) {
 			return
 		}
 
-		// TODO: check req.Password against the shared member password,
-		// rate limited per IP, before doing anything else.
+		// TODO: rate limit wrong guesses per IP.
+		if !passwordOK(req.Password, memberPassword) {
+			writeError(w, http.StatusUnauthorized, "That password isn't right. Ask an officer at practice.")
+			return
+		}
 
 		req.FullName = strings.TrimSpace(req.FullName)
 		req.DisplayName = strings.TrimSpace(req.DisplayName)
@@ -79,6 +83,18 @@ func Routes(mux *http.ServeMux, db *pgxpool.Pool) {
 
 		writeJSON(w, http.StatusCreated, map[string]bool{"ok": true})
 	})
+}
+
+// passwordOK compares the submitted password to the real one. If no password
+// is configured it refuses everyone, so a missing variable can't leave the
+// endpoint open.
+func passwordOK(given, expected string) bool {
+	if expected == "" {
+		return false
+	}
+	// ConstantTimeCompare takes the same time however many characters match,
+	// so response timing can't be used to guess the password one letter at a time.
+	return subtle.ConstantTimeCompare([]byte(strings.TrimSpace(given)), []byte(expected)) == 1
 }
 
 // validate returns a message for the user, or "" if the request is fine.

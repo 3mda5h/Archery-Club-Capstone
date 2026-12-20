@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/joho/godotenv"
@@ -54,7 +55,12 @@ func main() {
 	})
 	authService.Routes(mux)
 
-	members.Routes(mux, pool)
+	memberPassword := strings.TrimSpace(os.Getenv("MEMBER_PASSWORD"))
+	if memberPassword == "" {
+		log.Println("MEMBER_PASSWORD is not set, so adding members is disabled")
+	}
+
+	members.Routes(mux, pool, memberPassword)
 	scorecard.Routes(mux, pool)
 
 	srv := &http.Server{
