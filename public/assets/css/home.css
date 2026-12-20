@@ -7,6 +7,10 @@ select, input { font-size: 1.3rem; padding: 0.5rem; }
 #status.ok { color: #2e7d32; }
 #add-me-status { color: red; margin: 0.5rem 0 0; }
 
+p {
+    margin: 1.5rem
+}
+
 #add-me-dialog {
     width: min(22rem, 90vw);
     box-sizing: border-box;
