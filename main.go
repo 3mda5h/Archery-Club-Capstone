@@ -13,6 +13,7 @@ import (
 
 	"github.com/3mda5h/Archery-Club-Capstone/internal/auth"
 	"github.com/3mda5h/Archery-Club-Capstone/internal/db"
+	"github.com/3mda5h/Archery-Club-Capstone/internal/members"
 	"github.com/3mda5h/Archery-Club-Capstone/internal/scorecard"
 )
 
@@ -53,6 +54,7 @@ func main() {
 	})
 	authService.Routes(mux)
 
+	members.Routes(mux, pool)
 	scorecard.Routes(mux, pool)
 
 	srv := &http.Server{
