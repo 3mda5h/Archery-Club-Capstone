@@ -69,11 +69,11 @@ addMeForm.addEventListener("submit", async (e) => {
         console.error(err);
         setAddMeStatus(
             timedOut
-                ? "That's taking too long. Check your connection and try again."
+                ? "The request timed out but may already have been saved. If a retry says the name is taken, contact an officer to confirm"
                 : "No connection. Try again.",
             true,
         );
-    } finally {
+    } finally { //runs no matter what (even if try or catch return)
         clearTimeout(timer);
         addMeSubmit.disabled = false;
     }
