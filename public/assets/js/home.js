@@ -19,6 +19,8 @@ const memberPasswordInput = document.getElementById("member-password");
 const addMeSubmit = document.getElementById("add-me-submit");
 const addMeStatus = document.getElementById("add-me-status");
 
+let addMeController = null;
+
 // TEMP: only used while GET /api/members doesn't exist yet (the server answers 404).
 // Delete this list and the 404 check in loadMembers() once that endpoint is built.
 const PLACEHOLDER_MEMBERS = [
@@ -33,7 +35,15 @@ addMeCancel.addEventListener("click", () => addMeDialog.close());
 
 addMeForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    addMeStatus.textContent = "";
+    const controller = new AbortController();
+    addMeController = controller;
+    let timedOut = false;
+    const timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+    }, 10000); // give up after 10 seconds
+
+    setAddMeStatus("Submitting...");
     addMeSubmit.disabled = true; // stops double taps sending it twice
     try {
         const response = await fetch(ADD_ME_URL, {
@@ -44,18 +54,27 @@ addMeForm.addEventListener("submit", async (e) => {
                 display_name: displayNameInput.value,
                 password: memberPasswordInput.value,
             }),
+            signal: controller.signal, 
         });
         if (!response.ok) {
             const body = await response.json().catch(() => ({}));
-            addMeStatus.textContent = body.error ?? "Something went wrong. Try again.";
+            if (controller.signal.aborted) return; // dialog closed or timed out meanwhile
+            setAddMeStatus(body.error ?? "Something went wrong. Try again.", true);
             return; // keep the dialog open so they can fix it
         }
         addMeDialog.close();
         showStatus("Thanks! An officer will approve your request.", true);
     } catch (err) {
+        if (err.name === "AbortError" && !timedOut) return;
         console.error(err);
-        addMeStatus.textContent = "No connection. Try again.";
+        setAddMeStatus(
+            timedOut
+                ? "That's taking too long. Check your connection and try again."
+                : "No connection. Try again.",
+            true,
+        );
     } finally {
+        clearTimeout(timer);
         addMeSubmit.disabled = false;
     }
 });
@@ -65,15 +84,19 @@ function showStatus(text, ok = false) {
     statusMessage.classList.toggle("ok", ok);
 }
 
-addMeDialog.addEventListener("close", () => {
-    addMeForm.reset();
-    addMeStatus.textContent = "";
-});
-
+function setAddMeStatus(text, isError = false) {
+    addMeStatus.textContent = text;
+    addMeStatus.classList.toggle("error", isError);
+}
 
 // Fires however the dialog closes (Cancel, Escape, or submit), so the
 // fields, including the password, are always cleared.
-addMeDialog.addEventListener("close", () => addMeForm.reset());
+addMeDialog.addEventListener("close", () => {
+    addMeController?.abort(); // cancels any request still in flight
+    addMeForm.reset();
+    setAddMeStatus("");
+    addMeSubmit.disabled = false;
+});
 
 // the name chosen last time, so user doesn't have to re-select
 function loadSavedMemberId(){

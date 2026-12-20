@@ -5,7 +5,8 @@ select, input { font-size: 1.3rem; padding: 0.5rem; }
 #status { min-height: 1.5rem; text-align: center; margin: 1rem; color: red; }
 
 #status.ok { color: #2e7d32; }
-#add-me-status { color: red; margin: 0.5rem 0 0; }
+#add-me-status { margin: 0.5rem 0 0; }
+#add-me-status.error { color: red; }
 
 p {
     margin: 1.5rem
