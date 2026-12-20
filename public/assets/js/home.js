@@ -12,6 +12,13 @@ const addMeForm = document.getElementById("add-me-form");
 const openAddMe = document.getElementById("open-add-me");
 const addMeCancel = document.getElementById("add-me-cancel");
 
+const ADD_ME_URL = "/api/members/request";
+const fullNameInput = document.getElementById("full-name");
+const displayNameInput = document.getElementById("display-name");
+const memberPasswordInput = document.getElementById("member-password");
+const addMeSubmit = document.getElementById("add-me-submit");
+const addMeStatus = document.getElementById("add-me-status");
+
 // TEMP: only used while GET /api/members doesn't exist yet (the server answers 404).
 // Delete this list and the 404 check in loadMembers() once that endpoint is built.
 const PLACEHOLDER_MEMBERS = [
@@ -24,11 +31,45 @@ const PLACEHOLDER_MEMBERS = [
 openAddMe.addEventListener("click", () => addMeDialog.showModal());
 addMeCancel.addEventListener("click", () => addMeDialog.close());
 
-// Nothing is sent yet; for now submitting just closes the dialog.
-addMeForm.addEventListener("submit", (e) => {
+addMeForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    addMeDialog.close();
+    addMeStatus.textContent = "";
+    addMeSubmit.disabled = true; // stops double taps sending it twice
+    try {
+        const response = await fetch(ADD_ME_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                full_name: fullNameInput.value,
+                display_name: displayNameInput.value,
+                password: memberPasswordInput.value,
+            }),
+        });
+        if (!response.ok) {
+            const body = await response.json().catch(() => ({}));
+            addMeStatus.textContent = body.error ?? "Something went wrong. Try again.";
+            return; // keep the dialog open so they can fix it
+        }
+        addMeDialog.close();
+        showStatus("Thanks! An officer will approve your request.", true);
+    } catch (err) {
+        console.error(err);
+        addMeStatus.textContent = "No connection. Try again.";
+    } finally {
+        addMeSubmit.disabled = false;
+    }
 });
+
+function showStatus(text, ok = false) {
+    statusMessage.textContent = text;
+    statusMessage.classList.toggle("ok", ok);
+}
+
+addMeDialog.addEventListener("close", () => {
+    addMeForm.reset();
+    addMeStatus.textContent = "";
+});
+
 
 // Fires however the dialog closes (Cancel, Escape, or submit), so the
 // fields, including the password, are always cleared.
