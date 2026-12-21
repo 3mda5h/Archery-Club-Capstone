@@ -46,9 +46,8 @@ func main() {
 		mux.Handle("/", http.FileServer(http.Dir("./public"))) //serve public folder on local machine
 	}
 
-	// TODO: Replace with database backed store
 	authService := auth.New(auth.Config{
-		Store:             auth.NewMemoryStore(),
+		Store:             auth.NewPostgresStore(pool),
 		AdminPasswordHash: adminPasswordHash(),
 		TrustProxyHeaders: onVercel,
 		SecureCookies:     onVercel,
