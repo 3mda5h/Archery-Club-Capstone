@@ -7,12 +7,14 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/joho/godotenv"
 
 	"github.com/3mda5h/Archery-Club-Capstone/internal/auth"
 	"github.com/3mda5h/Archery-Club-Capstone/internal/db"
+	"github.com/3mda5h/Archery-Club-Capstone/internal/members"
 	"github.com/3mda5h/Archery-Club-Capstone/internal/scorecard"
 )
 
@@ -53,6 +55,12 @@ func main() {
 	})
 	authService.Routes(mux)
 
+	memberPassword := strings.TrimSpace(os.Getenv("MEMBER_PASSWORD"))
+	if memberPassword == "" {
+		log.Println("MEMBER_PASSWORD is not set, so adding members is disabled")
+	}
+
+	members.Routes(mux, pool, memberPassword)
 	scorecard.Routes(mux, pool)
 
 	srv := &http.Server{

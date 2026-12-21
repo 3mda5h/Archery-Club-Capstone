@@ -105,6 +105,7 @@ Fill in:
 |-|-|-|
 | `DATABASE_URL` | **Yes.** The server exits at startup without it. | Supabase Postgres connection string. In Supabase: **Connect → Transaction pooler** (port `6543`). Ask a teammate for the database password through the team's private channel. |
 | `ADMIN_PASSWORD` | No | Password officers use on `/admin.html`. Use a long passphrase (72 bytes max). If unset, admin login is disabled. |
+| `MEMBER_PASSWORD` | No | Password members use to add their name to the database. Use a long passphrase. If unset, members cannot be added |
 
 ### 4. Run the server
 
@@ -233,6 +234,7 @@ All bodies are JSON.
 | `POST /api/admin/login` | public | Officer login with `{"password"}` |
 | `POST /api/admin/logout` | public | Officer logout |
 | `GET /api/admin/me` | officer | Check whether the officer login is still valid |
+| `POST /api/members/request` | public | Request to be added to the database |
 
 Response codes for the admin endpoints are in [docs/auth.md](docs/auth.md). All `POST` endpoints reject cross-site requests (CSRF protection via Go's `http.CrossOriginProtection`).
 

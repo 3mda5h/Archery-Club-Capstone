@@ -12,6 +12,15 @@ const addMeForm = document.getElementById("add-me-form");
 const openAddMe = document.getElementById("open-add-me");
 const addMeCancel = document.getElementById("add-me-cancel");
 
+const ADD_ME_URL = "/api/members/request";
+const fullNameInput = document.getElementById("full-name");
+const displayNameInput = document.getElementById("display-name");
+const memberPasswordInput = document.getElementById("member-password");
+const addMeSubmit = document.getElementById("add-me-submit");
+const addMeStatus = document.getElementById("add-me-status");
+
+let addMeController = null;
+
 // TEMP: only used while GET /api/members doesn't exist yet (the server answers 404).
 // Delete this list and the 404 check in loadMembers() once that endpoint is built.
 const PLACEHOLDER_MEMBERS = [
@@ -24,19 +33,72 @@ const PLACEHOLDER_MEMBERS = [
 openAddMe.addEventListener("click", () => addMeDialog.showModal());
 addMeCancel.addEventListener("click", () => addMeDialog.close());
 
-// Nothing is sent yet; for now submitting just closes the dialog.
-addMeForm.addEventListener("submit", (e) => {
+addMeForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    addMeDialog.close();
+    const controller = new AbortController();
+    addMeController = controller;
+    let timedOut = false;
+    const timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+    }, 10000); // give up after 10 seconds
+
+    setAddMeStatus("Submitting...");
+    addMeSubmit.disabled = true; // stops double taps sending it twice
+    try {
+        const response = await fetch(ADD_ME_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                full_name: fullNameInput.value,
+                display_name: displayNameInput.value,
+                password: memberPasswordInput.value,
+            }),
+            signal: controller.signal, 
+        });
+        if (!response.ok) {
+            const body = await response.json().catch((err) => {
+                if (err.name === "AbortError") throw err; // let the outer catch handle it
+                return {}; // body wasn't JSON, so fall back to the generic message
+            });
+            setAddMeStatus(body.error ?? "Something went wrong. Try again.", true);
+            return; // keep the dialog open so they can fix it
+        }
+        addMeDialog.close();
+        showStatus("Thanks! An officer will approve your request.", true);
+    } catch (err) {
+        if (err.name === "AbortError" && !timedOut) return;
+        console.error(err);
+        setAddMeStatus(
+            timedOut
+                ? "The request timed out but may already have been saved. If a retry says the name is taken, contact an officer to confirm"
+                : "No connection. Try again.",
+            true,
+        );
+    } finally { //runs no matter what (even if try or catch return)
+        clearTimeout(timer);
+        addMeSubmit.disabled = false;
+    }
 });
+
+function showStatus(text, ok = false) {
+    statusMessage.textContent = text;
+    statusMessage.classList.toggle("ok", ok);
+}
+
+function setAddMeStatus(text, isError = false) {
+    addMeStatus.textContent = text;
+    addMeStatus.classList.toggle("error", isError);
+}
 
 // Fires however the dialog closes (Cancel, Escape, or submit), so the
 // fields, including the password, are always cleared.
-addMeDialog.addEventListener("close", () => addMeForm.reset());
-
-function showStatus(text){
-    statusMessage.textContent = text;
-}
+addMeDialog.addEventListener("close", () => {
+    addMeController?.abort(); // cancels any request still in flight
+    addMeForm.reset();
+    setAddMeStatus("");
+    addMeSubmit.disabled = false;
+});
 
 // the name chosen last time, so user doesn't have to re-select
 function loadSavedMemberId(){
