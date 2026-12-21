@@ -89,7 +89,7 @@ func New(cfg Config) *Service {
 	}
 }
 
-// Routes registers every auth endpoint on mux. 
+// Routes registers every auth endpoint on mux.
 func (s *Service) Routes(mux *http.ServeMux) {
 	s.adminRoutes(mux)
 }
@@ -101,15 +101,14 @@ var ErrNotFound = errors.New("auth: not found")
 // small interface next to its handlers and adds it here, so future features
 // such as member sessions can add theirs.
 //
-// MemoryStore is the only implementation so far. A Supabase/Postgres store
-// should implement this same interface so the handlers don't change.
+// The Postgres store implements this same interface so the handlers don't change.
 type Store interface {
 	AdminTokenStore
 	//TODO: anything else auth needs to store(Sesson, memebr tokens)
 }
 
 // MemoryStore keeps everything in RAM. It is for local development and tests:
-// everything is lost on restart, 
+// everything is lost on restart,
 type MemoryStore struct {
 	mu     sync.Mutex
 	admins map[string]AdminToken
