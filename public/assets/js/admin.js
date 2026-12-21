@@ -14,22 +14,8 @@ const confirmAction = document.getElementById("confirm-action");
 const confirmCancel = document.getElementById("confirm-cancel");
 
 
-// Placeholder data, to be replaced by a fetch from the server later.
-const pendingMembers = [
-    { name: "Alex Kim", display_name: "bullseye_alex" },
-    { name: "Jordan Lee", display_name: "quiverfull" },
-    { name: "Sam Patel", display_name: "robin_hoodie" },
-    { name: "Riley Chen", display_name: "fletch_n_chill" },
-    { name: "Morgan Davis", display_name: "arrowhead" },
-    { name: "Taylor Nguyen", display_name: "nock_nock" },
-    { name: "Casey Brown", display_name: "gold_digger" },
-    { name: "Jamie Garcia", display_name: "straight_shooter" },
-    { name: "Drew Wilson", display_name: "draw_weight" },
-    { name: "Avery Martinez", display_name: "limbo_champ" },
-];
-
 function openConfirmDialogue(member, action) { // action is "accept" or "reject"
-    confirmName.textContent = member.name;
+    confirmName.textContent = member.full_name;
     confirmdisplay_name.textContent = member.display_name;
     confirmQuestion.textContent = `Are you sure you want to ${action} this member?`;
     confirmAction.textContent = action === "accept" ? "Accept" : "Reject";
@@ -40,6 +26,19 @@ function openConfirmDialogue(member, action) { // action is "accept" or "reject"
 confirmCancel.addEventListener("click", () => confirmDialog.close());
 // Nothing is sent yet; for now this just closes the pop up.
 confirmAction.addEventListener("click", () => confirmDialog.close());
+
+async function loadPendingMembers() {
+    try {
+        const res = await fetch("/api/admin/pending");
+        if (res.status === 401) { show(false); return; } // login expired
+        if (!res.ok) { loginStatus.textContent = "Couldn't load pending members."; return; }
+        renderPendingMembersList(await res.json());
+    } catch (err) {
+        console.error(err);
+        loginStatus.textContent = "No connection. Try again.";
+    }
+}
+
 
 function renderPendingMembersList(members) {
     pendingList.replaceChildren();
@@ -52,7 +51,7 @@ function renderPendingMembersList(members) {
 
         const name = document.createElement("span");
         name.className = "real-name";
-        name.textContent = member.name;
+        name.textContent = member.full_name;
 
         const display_name = document.createElement("span");
         display_name.className = "display-name";
@@ -63,13 +62,13 @@ function renderPendingMembersList(members) {
         const approve = document.createElement("button");
         approve.type = "button";
         approve.className = "approve";
-        approve.setAttribute("aria-label", "Approve " + member.name);
+        approve.setAttribute("aria-label", "Approve " + member.full_name);
         approve.textContent = "✓";
 
         const reject = document.createElement("button");
         reject.type = "button";
         reject.className = "reject";
-        reject.setAttribute("aria-label", "Reject " + member.name);
+        reject.setAttribute("aria-label", "Reject " + member.full_name);
         reject.textContent = "✕";
 
         approve.addEventListener("click", () => openConfirmDialogue(member, "accept"));
@@ -88,6 +87,8 @@ function renderPendingMembersList(members) {
 function show(loggedIn) {
     loginForm.hidden = loggedIn;
     panel.hidden = !loggedIn;
+    if (loggedIn) loadPendingMembers();
+    else pendingList.replaceChildren(); // don't leave names in the page after logout
 }
 
 // Check whether the login cookie is still valid.
@@ -125,4 +126,3 @@ logoutButton.addEventListener("click", async () => {
 });
 
 checkLogin();
-renderPendingMembersList(pendingMembers);

@@ -60,7 +60,7 @@ func main() {
 		log.Println("MEMBER_PASSWORD is not set, so adding members is disabled")
 	}
 
-	members.Routes(mux, pool, memberPassword)
+	members.Routes(mux, pool, memberPassword, authService.RequireAdmin)
 	scorecard.Routes(mux, pool)
 
 	srv := &http.Server{
