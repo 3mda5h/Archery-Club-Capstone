@@ -48,7 +48,7 @@ func main() {
 
 	// TODO: Replace with database backed store
 	authService := auth.New(auth.Config{
-		Store:             auth.NewMemoryStore(),
+		Store:             auth.NewPostgresStore(pool),
 		AdminPasswordHash: adminPasswordHash(),
 		TrustProxyHeaders: onVercel,
 		SecureCookies:     onVercel,
