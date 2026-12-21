@@ -1,0 +1,3 @@
+BEGIN;
+DROP TABLE admin_token;
+COMMIT;
