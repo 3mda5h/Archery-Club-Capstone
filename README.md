@@ -47,7 +47,7 @@ A scoring web app and database for the Oregon State University Archery Club. Mem
 | Home page (`/`) | Pick your name and enter an event code; your choice is remembered and you're sent to the scorecard. The name list uses placeholder names until `GET /api/members` exists, the event code isn't checked yet, and **Add Me!** doesn't send anything yet. |
 | Scorecard page (`/scorecard.html`) | Enter arrow scores by end; the draft is saved in the browser and submitted to `POST /api/scorecards`. |
 | Scorecard API | Saves the scorecard and its ends to Supabase in one transaction. Event, member, bow, distance and target size are **hard-coded test values** (event `1`, member `emily`) in `internal/scorecard/scorecard.go`. |
-| Officer login (`/admin.html`) | Working: bcrypt-checked password, 8-hour HttpOnly cookie, 5 wrong tries per IP per 15 minutes. Sessions are kept in memory, so they're lost on restart. Details in [docs/auth.md](docs/auth.md). |
+| Officer login (`/admin.html`) | Working: bcrypt-checked password, 8-hour HttpOnly cookie, 5 wrong tries per IP per 15 minutes. Sessions are kept in the database. Details in [docs/auth.md](docs/auth.md). |
 | Admin tools, leaderboards, averages, member password | Not built yet. |
 
 ## Tech stack

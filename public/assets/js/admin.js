@@ -121,8 +121,20 @@ loginForm.addEventListener("submit", async (e) => {
 });
 
 logoutButton.addEventListener("click", async () => {
-    await fetch("/api/admin/logout", { method: "POST" });
-    show(false);
+    logoutButton.disabled = true;
+    try {
+        const res = await fetch("/api/admin/logout", { method: "POST" });
+        if (!res.ok) {
+            loginStatus.textContent = "Couldn't log out. Try again.";
+            return; // the panel stays visible so they can retry
+        }
+        show(false);
+    } catch (err) {
+        console.error(err);
+        loginStatus.textContent = "No connection. Couldn't log out. Try again.";
+    } finally {
+        logoutButton.disabled = false;
+    }
 });
 
 checkLogin();
