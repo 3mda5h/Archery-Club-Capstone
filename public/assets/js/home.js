@@ -110,6 +110,7 @@ async function loadMembers() {
 function fillMemberSelect(members, saved_id) {
     if (members.length === 0) {
         memberSelect.replaceChildren(new Option("No names yet. Add yours below!", ""));
+        
         return; // stays disabled
     }
     const sorted = [...members].sort((a, b) => a.display_name.localeCompare(b.display_name));
@@ -138,6 +139,8 @@ form.addEventListener("submit", (event) => {
         showStatus("Please enter the event code.");
         return;
     }
+
+    if (memberSelect.disabled) return;
 
     try {
         localStorage.setItem(SESSION_KEY, JSON.stringify({
