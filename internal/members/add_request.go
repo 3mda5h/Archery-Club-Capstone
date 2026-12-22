@@ -1,4 +1,3 @@
-// Package members handles requests to join the club's member list.
 package members
 
 import (
@@ -7,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log"
 	"net/http"
 	"strings"
 	"unicode/utf8"
@@ -30,7 +28,7 @@ type Request struct {
 }
 
 // Routes registers the "add me" endpoint.
-func Routes(mux *http.ServeMux, db *pgxpool.Pool, memberPassword string, requireAdmin func(http.Handler) http.Handler) {
+func requestRoutes(mux *http.ServeMux, db *pgxpool.Pool, memberPassword string) {
 	mux.HandleFunc("POST /api/members/request", func(w http.ResponseWriter, r *http.Request) {
 		// Refuse bodies bigger than 4 KB; real requests are tiny.
 		r.Body = http.MaxBytesReader(w, r.Body, 4<<10)
@@ -83,8 +81,6 @@ func Routes(mux *http.ServeMux, db *pgxpool.Pool, memberPassword string, require
 
 		writeJSON(w, http.StatusCreated, map[string]bool{"ok": true})
 	})
-	adminRoutes(mux, db, requireAdmin)
-	publicRoutes(mux, db)
 }
 
 // passwordOK compares the submitted password to the real one. If no password
@@ -123,20 +119,4 @@ func nameTaken(ctx context.Context, db *pgxpool.Pool, name string) (bool, error)
 		    OR EXISTS (SELECT 1 FROM pending_member WHERE lower(display_name) = lower($1))`,
 		name).Scan(&taken)
 	return taken, err
-}
-
-func writeJSON(w http.ResponseWriter, status int, v any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(v)
-}
-
-// writeError sends {"error": msg}. The page shows msg to the user.
-func writeError(w http.ResponseWriter, status int, msg string) {
-	writeJSON(w, status, map[string]string{"error": msg})
-}
-
-func serverError(w http.ResponseWriter, err error) {
-	log.Printf("members: %v", err) // details stay in the server log
-	writeError(w, http.StatusInternalServerError, "Something went wrong on the server. Try again.")
 }
