@@ -20,14 +20,14 @@ function setConfirmStatus(text, isError = false) {
     confirmStatus.classList.toggle("error", isError);
 }
 
-function openConfirmDialogue(member, action) { // action is "accept" or "reject"
+function openConfirmDialogue(member, action) { // action is "approve" or "reject"
     confirmAttempt = { member, action };
     setConfirmStatus("");
     confirmName.textContent = member.full_name;
     confirmDisplayName.textContent = member.display_name;
     confirmQuestion.textContent = `Are you sure you want to ${action} this member?`;
-    confirmAction.textContent = action === "accept" ? "Accept" : "Reject";
-    confirmAction.className = action === "accept" ? "confirm-accept" : "confirm-reject";
+    confirmAction.textContent = action === "approve" ? "Approve" : "Reject";
+    confirmAction.className = action === "approve" ? "confirm-approve" : "confirm-reject";
     confirmDialog.showModal();
 }
 
@@ -44,7 +44,7 @@ confirmAction.addEventListener("click", async () => {
     const attempt = confirmAttempt;
     if (!attempt) return;
     const isCurrent = () => attempt === confirmAttempt;
-    const path = attempt.action === "accept" ? "approve" : "reject";
+    const path = attempt.action
 
     confirmAction.disabled = true; // stops double taps
     setConfirmStatus("Saving...");
@@ -82,7 +82,6 @@ async function loadPendingMembers() {
     }
 }
 
-
 function renderPendingMembersList(members) {
     pendingList.replaceChildren();
     for (const member of members) {
@@ -114,7 +113,7 @@ function renderPendingMembersList(members) {
         reject.setAttribute("aria-label", "Reject " + member.full_name);
         reject.textContent = "✕";
 
-        approve.addEventListener("click", () => openConfirmDialogue(member, "accept"));
+        approve.addEventListener("click", () => openConfirmDialogue(member, "approve"));
         reject.addEventListener("click", () => openConfirmDialogue(member, "reject"));
 
         const actions = document.createElement("div");
