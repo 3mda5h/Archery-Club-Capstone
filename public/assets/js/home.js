@@ -113,7 +113,14 @@ function fillMemberSelect(members, saved_id) {
         return; // stays disabled
     }
     const sorted = [...members].sort((a, b) => a.display_name.localeCompare(b.display_name));
+    
+    // Shown until a name is picked, but can't be chosen from the list. Its
+    // empty value still makes `required` block submitting without a choice.
     //new Option(text, value) sets the text safely, so a name can't inject HTML
+    const placeholder = new Option("Choose your name", "", true, true);
+    placeholder.disabled = true;
+    placeholder.hidden = true;
+    memberSelect.replaceChildren(placeholder); // also clears "Loading names..."
     for (const member of sorted) {
         memberSelect.add(new Option(member.display_name, member.id));
     }
