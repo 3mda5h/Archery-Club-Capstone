@@ -2,6 +2,9 @@ form { display: flex; flex-direction: column; gap: 0.5rem; width: min(20rem, 90v
 input { font-size: 1.3rem; padding: 0.5rem; }
 #status { min-height: 1.5rem; text-align: center; margin: 1rem; }
 
+#confirm-status:empty { margin: 0; }
+#confirm-status.error { color: red; }
+
 #panel{
     width: 95%;
     display: flex;
@@ -95,6 +98,6 @@ input { font-size: 1.3rem; padding: 0.5rem; }
     padding: 0.6rem;
     font-size: 1.1rem;
 }
-.confirm-accept { background-color: #2e9e4f; }
+.confirm-approve { background-color: #2e9e4f; }
 .confirm-reject { background-color: #d62f2f; }
 #confirm-cancel { background-color: #777; }

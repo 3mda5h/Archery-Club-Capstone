@@ -118,7 +118,7 @@ whoever builds both sides.
 
 | Method & path | Access | Purpose | Notable responses |
 |---|---|---|---|
-| `GET /api/members` | public | Names for the dropdown (`id`, `full_name`) | — |
+| `GET /api/members` | public | Names for the dropdown (`id`, `display_name`) | — |
 | `GET /api/events?open=true` | public | Events currently accepting submissions | — |
 | `POST /api/sessions/verify` | public | Check a session code for an event before shooting | `204` ok, `401` wrong code, `403` window closed, `429` rate limited |
 | `POST /api/scorecards` | session code | Submit one scorecard with its ends | `201` created, `200` replay of a known `submission_id`, `401`, `403`, `422` invalid scorecard, `429` |

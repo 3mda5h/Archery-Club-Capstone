@@ -8,24 +8,67 @@ const pendingList = document.getElementById("pending-list")
 //confirmation dialog consts
 const confirmDialog = document.getElementById("confirm-dialog");
 const confirmName = document.getElementById("confirm-name");
-const confirmdisplay_name = document.getElementById("confirm-display-name");
+const confirmDisplayName = document.getElementById("confirm-display-name");
 const confirmQuestion = document.getElementById("confirm-question");
 const confirmAction = document.getElementById("confirm-action");
 const confirmCancel = document.getElementById("confirm-cancel");
+const confirmStatus = document.getElementById("confirm-status");
+let confirmAttempt = null; // the { member, action } the open dialog is for
 
+function setConfirmStatus(text, isError = false) {
+    confirmStatus.textContent = text;
+    confirmStatus.classList.toggle("error", isError);
+}
 
-function openConfirmDialogue(member, action) { // action is "accept" or "reject"
+function openConfirmDialogue(member, action) { // action is "approve" or "reject"
+    confirmAttempt = { member, action };
+    setConfirmStatus("");
     confirmName.textContent = member.full_name;
-    confirmdisplay_name.textContent = member.display_name;
+    confirmDisplayName.textContent = member.display_name;
     confirmQuestion.textContent = `Are you sure you want to ${action} this member?`;
-    confirmAction.textContent = action === "accept" ? "Accept" : "Reject";
-    confirmAction.className = action === "accept" ? "confirm-accept" : "confirm-reject";
+    confirmAction.textContent = action === "approve" ? "Approve" : "Reject";
+    confirmAction.className = action === "approve" ? "confirm-approve" : "confirm-reject";
     confirmDialog.showModal();
 }
 
 confirmCancel.addEventListener("click", () => confirmDialog.close());
-// Nothing is sent yet; for now this just closes the pop up.
-confirmAction.addEventListener("click", () => confirmDialog.close());
+
+// Fires however the dialog closes (Cancel, Escape, or after a success).
+confirmDialog.addEventListener("close", () => {
+    confirmAttempt = null; // any request still in flight no longer owns the dialog
+    setConfirmStatus("");
+    confirmAction.disabled = false;
+});
+
+confirmAction.addEventListener("click", async () => {
+    const attempt = confirmAttempt;
+    if (!attempt) return;
+    const isCurrent = () => attempt === confirmAttempt;
+    const path = attempt.action
+
+    confirmAction.disabled = true; // stops double taps
+    setConfirmStatus("Saving...");
+    try {
+        const res = await fetch(`/api/admin/pending/${attempt.member.id}/${path}`, { method: "POST" });
+        if (res.status === 401) { // login expired
+            confirmDialog.close();
+            show(false);
+            return;
+        }
+        if (res.ok || res.status === 404) { // 404: someone already handled it
+            if (isCurrent()) confirmDialog.close();
+            loadPendingMembers(); // refresh the list either way
+            return;
+        }
+        const body = await res.json().catch(() => ({}));
+        if (isCurrent()) setConfirmStatus(body.error ?? "Something went wrong. Try again.", true);
+    } catch (err) {
+        console.error(err);
+        if (isCurrent()) setConfirmStatus("No connection. Try again.", true);
+    } finally {
+        if (isCurrent()) confirmAction.disabled = false;
+    }
+});
 
 async function loadPendingMembers() {
     try {
@@ -38,7 +81,6 @@ async function loadPendingMembers() {
         loginStatus.textContent = "No connection. Try again.";
     }
 }
-
 
 function renderPendingMembersList(members) {
     pendingList.replaceChildren();
@@ -71,7 +113,7 @@ function renderPendingMembersList(members) {
         reject.setAttribute("aria-label", "Reject " + member.full_name);
         reject.textContent = "✕";
 
-        approve.addEventListener("click", () => openConfirmDialogue(member, "accept"));
+        approve.addEventListener("click", () => openConfirmDialogue(member, "approve"));
         reject.addEventListener("click", () => openConfirmDialogue(member, "reject"));
 
         const actions = document.createElement("div");

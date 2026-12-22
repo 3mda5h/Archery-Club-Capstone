@@ -21,14 +21,6 @@ const addMeStatus = document.getElementById("add-me-status");
 
 let addMeController = null;
 
-// TEMP: only used while GET /api/members doesn't exist yet (the server answers 404).
-// Delete this list and the 404 check in loadMembers() once that endpoint is built.
-const PLACEHOLDER_MEMBERS = [
-    { id: 1, display_name: "Emily" },
-    { id: 2, display_name: "George" },
-    { id: 3, display_name: "David" },
-    { id: 4, display_name: "Aidan" },
-];
 
 openAddMe.addEventListener("click", () => addMeDialog.showModal());
 addMeCancel.addEventListener("click", () => addMeDialog.close());
@@ -109,18 +101,27 @@ function loadSavedMemberId(){
     }
 }
 
-//seems like this currently doesnt actually work!!!
-//will look into fixing later
-async function loadMembers(){
+async function loadMembers() {
     const response = await fetch(MEMBERS_URL);
-    if(!response.ok) return PLACEHOLDER_MEMBERS
+    if (!response.ok) throw new Error(`Member list request failed: ${response.status}`);
     return response.json();
 }
 
 function fillMemberSelect(members, saved_id) {
+    if (members.length === 0) {
+        memberSelect.replaceChildren(new Option("No names yet. Add yours below!", ""));
+        
+        return; // stays disabled
+    }
     const sorted = [...members].sort((a, b) => a.display_name.localeCompare(b.display_name));
+    
+    // Shown until a name is picked, but can't be chosen from the list. Its
+    // empty value still makes `required` block submitting without a choice.
     //new Option(text, value) sets the text safely, so a name can't inject HTML
-    memberSelect.replaceChildren(new Option("Choose your name", ""));
+    const placeholder = new Option("Choose your name", "", true, true);
+    placeholder.disabled = true;
+    placeholder.hidden = true;
+    memberSelect.replaceChildren(placeholder); // also clears "Loading names..."
     for (const member of sorted) {
         memberSelect.add(new Option(member.display_name, member.id));
     }
@@ -138,6 +139,8 @@ form.addEventListener("submit", (event) => {
         showStatus("Please enter the event code.");
         return;
     }
+
+    if (memberSelect.disabled) return;
 
     try {
         localStorage.setItem(SESSION_KEY, JSON.stringify({

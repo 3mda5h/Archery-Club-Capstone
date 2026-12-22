@@ -84,6 +84,7 @@ func Routes(mux *http.ServeMux, db *pgxpool.Pool, memberPassword string, require
 		writeJSON(w, http.StatusCreated, map[string]bool{"ok": true})
 	})
 	adminRoutes(mux, db, requireAdmin)
+	publicRoutes(mux, db)
 }
 
 // passwordOK compares the submitted password to the real one. If no password
