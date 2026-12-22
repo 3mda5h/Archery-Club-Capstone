@@ -114,7 +114,6 @@ function fillMemberSelect(members, saved_id) {
     }
     const sorted = [...members].sort((a, b) => a.display_name.localeCompare(b.display_name));
     //new Option(text, value) sets the text safely, so a name can't inject HTML
-    memberSelect.replaceChildren(new Option("Choose your name", ""));
     for (const member of sorted) {
         memberSelect.add(new Option(member.display_name, member.id));
     }
