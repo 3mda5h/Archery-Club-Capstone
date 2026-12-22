@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5/pgconn"
@@ -45,7 +46,7 @@ func requestRoutes(mux *http.ServeMux, db *pgxpool.Pool, memberPassword string) 
 			return
 		}
 
-		req.FullName = strings.TrimSpace(req.FullName)
+		req.FullName = capitalizeName(strings.Join(strings.Fields(req.FullName), " "))
 		req.DisplayName = strings.TrimSpace(req.DisplayName)
 		if msg := validate(req); msg != "" {
 			writeError(w, http.StatusBadRequest, msg)
@@ -100,6 +101,9 @@ func validate(req Request) string {
 	if req.FullName == "" || req.DisplayName == "" {
 		return "Please fill in your full name and a display name."
 	}
+	if len(strings.Fields(req.FullName)) < 2 {
+		return "Please enter your full name."
+	}
 	// Count characters, not bytes, so names with accents aren't penalized.
 	if utf8.RuneCountInString(req.FullName) > maxFullNameLen {
 		return fmt.Sprintf("That full name is too long (%d characters max).", maxFullNameLen)
@@ -108,6 +112,22 @@ func validate(req Request) string {
 		return fmt.Sprintf("That display name is too long (%d characters max).", maxDisplayNameLen)
 	}
 	return ""
+}
+
+// capitalizeName uppercases the first letter of every word (words start
+// after a space or a hyphen) and leaves the other letters exactly as typed.
+func capitalizeName(s string) string {
+	var b strings.Builder
+	startOfWord := true
+	for _, r := range s {
+		if startOfWord {
+			b.WriteRune(unicode.ToUpper(r))
+		} else {
+			b.WriteRune(r)
+		}
+		startOfWord = unicode.IsSpace(r) || r == '-'
+	}
+	return b.String()
 }
 
 // nameTaken reports whether a member or a pending request already uses this
