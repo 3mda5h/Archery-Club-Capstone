@@ -1,4 +1,3 @@
-// Package members handles requests to join the club's member list.
 package members
 
 import (

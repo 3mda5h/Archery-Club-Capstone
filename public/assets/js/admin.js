@@ -4,6 +4,7 @@ const logoutButton = document.getElementById("logout")
 const loginStatus = document.getElementById("status")
 const passwordInput = document.getElementById("password")
 const pendingList = document.getElementById("pending-list")
+const refreshPending = document.getElementById("refresh-pending");
 
 //confirmation dialog consts
 const confirmDialog = document.getElementById("confirm-dialog");
@@ -71,6 +72,8 @@ confirmAction.addEventListener("click", async () => {
 });
 
 async function loadPendingMembers() {
+    refreshPending.disabled = true; // dimmed while loading, and stops rapid re-taps
+    loginStatus.textContent = "";   // clear an old "Couldn't load" message
     try {
         const res = await fetch("/api/admin/pending");
         if (res.status === 401) { show(false); return; } // login expired
@@ -79,8 +82,12 @@ async function loadPendingMembers() {
     } catch (err) {
         console.error(err);
         loginStatus.textContent = "No connection. Try again.";
+    } finally {
+        refreshPending.disabled = false;
     }
 }
+
+refreshPending.addEventListener("click", loadPendingMembers);
 
 function renderPendingMembersList(members) {
     pendingList.replaceChildren();

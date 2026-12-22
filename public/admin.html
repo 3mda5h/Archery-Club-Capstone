@@ -11,7 +11,7 @@
     </head>
     <body>
         <main>
-            <h1>Officer login</h1>
+            <h1>Admin Page</h1>
 
             <form id="login-form" hidden>
                 <input id="password" type="password" autocomplete="current-password"
@@ -20,9 +20,11 @@
             </form>
 
             <section id="panel" hidden>
-                <p>You're logged in as an officer.</p>
-                <button id="logout" type="button">Log out</button>
-                <h2>Pending Members</h2>
+                <div class="section-header">
+                    <h2>Pending Members</h2>
+                    <button id="refresh-pending" class="refresh" type="button"
+                            aria-label="Refresh pending members">↻</button>
+                </div>
                 <ul id="pending-list" class="pending-list"></ul>
                 <dialog id="confirm-dialog">
                     <p><strong>Name:</strong> <span id="confirm-name"></span></p>
@@ -35,6 +37,8 @@
                         <button id="confirm-cancel" type="button">Cancel</button>
                     </div>
                 </dialog>
+                <p>You're logged in as an officer.</p>
+                <button id="logout" type="button">Log out</button>
             </section>
 
             <p id="status" role="status"></p>

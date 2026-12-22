@@ -1,4 +1,3 @@
-// Package members handles requests to join the club's member list.
 package members
 
 import (
@@ -7,9 +6,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log"
 	"net/http"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5/pgconn"
@@ -30,7 +29,7 @@ type Request struct {
 }
 
 // Routes registers the "add me" endpoint.
-func Routes(mux *http.ServeMux, db *pgxpool.Pool, memberPassword string, requireAdmin func(http.Handler) http.Handler) {
+func requestRoutes(mux *http.ServeMux, db *pgxpool.Pool, memberPassword string) {
 	mux.HandleFunc("POST /api/members/request", func(w http.ResponseWriter, r *http.Request) {
 		// Refuse bodies bigger than 4 KB; real requests are tiny.
 		r.Body = http.MaxBytesReader(w, r.Body, 4<<10)
@@ -47,7 +46,7 @@ func Routes(mux *http.ServeMux, db *pgxpool.Pool, memberPassword string, require
 			return
 		}
 
-		req.FullName = strings.TrimSpace(req.FullName)
+		req.FullName = capitalizeName(strings.Join(strings.Fields(req.FullName), " "))
 		req.DisplayName = strings.TrimSpace(req.DisplayName)
 		if msg := validate(req); msg != "" {
 			writeError(w, http.StatusBadRequest, msg)
@@ -83,8 +82,6 @@ func Routes(mux *http.ServeMux, db *pgxpool.Pool, memberPassword string, require
 
 		writeJSON(w, http.StatusCreated, map[string]bool{"ok": true})
 	})
-	adminRoutes(mux, db, requireAdmin)
-	publicRoutes(mux, db)
 }
 
 // passwordOK compares the submitted password to the real one. If no password
@@ -104,6 +101,9 @@ func validate(req Request) string {
 	if req.FullName == "" || req.DisplayName == "" {
 		return "Please fill in your full name and a display name."
 	}
+	if len(strings.Fields(req.FullName)) < 2 {
+		return "Please enter your full name."
+	}
 	// Count characters, not bytes, so names with accents aren't penalized.
 	if utf8.RuneCountInString(req.FullName) > maxFullNameLen {
 		return fmt.Sprintf("That full name is too long (%d characters max).", maxFullNameLen)
@@ -112,6 +112,22 @@ func validate(req Request) string {
 		return fmt.Sprintf("That display name is too long (%d characters max).", maxDisplayNameLen)
 	}
 	return ""
+}
+
+// capitalizeName uppercases the first letter of every word (words start
+// after a space or a hyphen) and leaves the other letters exactly as typed.
+func capitalizeName(s string) string {
+	var b strings.Builder
+	startOfWord := true
+	for _, r := range s {
+		if startOfWord {
+			b.WriteRune(unicode.ToUpper(r))
+		} else {
+			b.WriteRune(r)
+		}
+		startOfWord = unicode.IsSpace(r) || r == '-'
+	}
+	return b.String()
 }
 
 // nameTaken reports whether a member or a pending request already uses this
@@ -123,20 +139,4 @@ func nameTaken(ctx context.Context, db *pgxpool.Pool, name string) (bool, error)
 		    OR EXISTS (SELECT 1 FROM pending_member WHERE lower(display_name) = lower($1))`,
 		name).Scan(&taken)
 	return taken, err
-}
-
-func writeJSON(w http.ResponseWriter, status int, v any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(v)
-}
-
-// writeError sends {"error": msg}. The page shows msg to the user.
-func writeError(w http.ResponseWriter, status int, msg string) {
-	writeJSON(w, status, map[string]string{"error": msg})
-}
-
-func serverError(w http.ResponseWriter, err error) {
-	log.Printf("members: %v", err) // details stay in the server log
-	writeError(w, http.StatusInternalServerError, "Something went wrong on the server. Try again.")
 }

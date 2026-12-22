@@ -90,6 +90,7 @@ addMeDialog.addEventListener("close", () => {
     addMeForm.reset();
     setAddMeStatus("");
     addMeSubmit.disabled = false;
+    fullNameInput.setCustomValidity("");
 });
 
 // the name chosen last time, so user doesn't have to re-select
@@ -130,6 +131,16 @@ function fillMemberSelect(members, saved_id) {
     }
     memberSelect.disabled = false;
 }
+
+function checkFullName() {
+    const words = fullNameInput.value.trim().split(/\s+/).filter(Boolean);
+    // Exactly one word is the error case. An empty field is left to `required`.
+    fullNameInput.setCustomValidity(
+        words.length === 1 ? "Please enter your full name." : ""
+    );
+}
+fullNameInput.addEventListener("input", checkFullName);
+addMeSubmit.addEventListener("click", checkFullName); // re-check just before the browser validates
 
 form.addEventListener("submit", (event) => {
     event.preventDefault(); //stay on this page so we can save the choice first
