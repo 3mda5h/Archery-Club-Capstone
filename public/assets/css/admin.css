@@ -39,8 +39,7 @@ input { font-size: 1.3rem; padding: 0.5rem; }
 .member-text {
     flex: 1;                   /* take all the space the buttons don't need */
     min-width: 0;              /* lets this shrink below its content width */
-    display: flex;
-    white-space: nowrap;       /* keep it on one line so it can be truncated */
+    overflow-wrap: anywhere;
 }
 
 .real-name {
@@ -50,8 +49,6 @@ input { font-size: 1.3rem; padding: 0.5rem; }
 .display-name {
     min-width: 0;
     margin-left: 0.5rem;
-    overflow: hidden;
-    text-overflow: ellipsis;   /* adds the "..." */
     font-style: italic;
     color: #777;
 }
