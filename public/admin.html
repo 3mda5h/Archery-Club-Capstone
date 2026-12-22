@@ -20,7 +20,11 @@
             </form>
 
             <section id="panel" hidden>
-                <h2>Pending Members</h2>
+                <div class="section-header">
+                    <h2>Pending Members</h2>
+                    <button id="refresh-pending" class="refresh" type="button"
+                            aria-label="Refresh pending members">↻</button>
+                </div>
                 <ul id="pending-list" class="pending-list"></ul>
                 <dialog id="confirm-dialog">
                     <p><strong>Name:</strong> <span id="confirm-name"></span></p>

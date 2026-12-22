@@ -36,6 +36,25 @@ input { font-size: 1.3rem; padding: 0.5rem; }
     border-radius: 0.5rem;
 }
 
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1rem 0 0.5rem;
+}
+.section-header h2 { margin: 0; }
+
+.section-header .refresh {
+    margin-top: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    font-size: 1.4rem;
+    line-height: 1;
+}
+.refresh:disabled { opacity: 0.5; }
+
+
 .member-text {
     flex: 1;                   /* take all the space the buttons don't need */
     min-width: 0;              /* lets this shrink below its content width */
