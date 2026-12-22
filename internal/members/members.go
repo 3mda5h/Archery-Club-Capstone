@@ -1,5 +1,5 @@
-// Package members handles the club's member list: requests to join, the
-// public name list, and officer approval.
+// Package members handles the club's member list: requests to join, officer's approval/rejection
+// of those requests, and the public list of display names.
 package members
 
 import (
