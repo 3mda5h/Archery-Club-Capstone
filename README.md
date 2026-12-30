@@ -230,7 +230,7 @@ All bodies are JSON.
 
 | Method & path | Access | Purpose |
 |-|-|-|
-| `POST /api/scorecards` | public (for now) | Save a scorecard. Body: `{"event_code": "...", "ends": [{"arrows": [10, 9, 8], "total_x": 1}, ...]}`. Each end must have 3 to 6 arrows. Returns `201` with `{"id", "final_score"}`. |
+| `POST /api/scorecards` | public (for now) | Save a scorecard. Body: `{"member_id": 1, "event_code": "...", "ends": [{"arrows": [10, 9, 8], "total_x": 1}, ...]}`. Each end must have 3 to 6 arrows, values 0-10, and a member with member_id must exist. Returns `201` with `{"id", "final_score"}`. |
 | `POST /api/admin/login` | public | Officer login with `{"password"}` |
 | `POST /api/admin/logout` | public | Officer logout |
 | `GET /api/admin/me` | officer | Check whether the officer login is still valid |
