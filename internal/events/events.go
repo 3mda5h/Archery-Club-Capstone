@@ -65,7 +65,7 @@ func FindEventID(ctx context.Context, q querier, code string) (int64, error) {
 func Routes(mux *http.ServeMux, db *pgxpool.Pool) {
 
 	// Lets the home page check a code before opening the scorecard.
-	mux.HandleFunc("POST /api/event-code/check", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("POST /api/events/check-code", func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
 			EventCode string `json:"event_code"`
 		}

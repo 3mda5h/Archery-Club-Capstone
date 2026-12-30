@@ -6,7 +6,7 @@ const statusMessage = document.getElementById("status");
 const MEMBERS_URL = "/api/members"; // should return [{ id, display_name }, ...] (public names only)
 const SESSION_KEY = "arrowscore.session"; // read by scorecard.js on the scorecard page
 const SCORECARD_PAGE = "scorecard.html";
-const CHECK_CODE_URL = "/api/event-code/check"
+const CHECK_CODE_URL = "/api/events/check-code"
 const joinButton = joinForm.querySelector("button[type=submit]");
 
 const addMeDialog = document.getElementById("add-me-dialog");
