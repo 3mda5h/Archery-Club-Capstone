@@ -1,6 +1,6 @@
 // Pure scoring logic for the scorecard page. Nothing in this file touches the
 // page (no document, no globals), so it can be unit tested with Node.
-// score.js uses these functions in the browser.
+// scorecard.js uses these functions in the browser.
 
 // M is a miss (0), X is an inner ten (10), null means not entered yet (0).
 function tokenToScore(token) {
