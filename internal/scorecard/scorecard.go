@@ -8,9 +8,8 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"strings"
 
-	"github.com/jackc/pgx/v5"
+	"github.com/3mda5h/Archery-Club-Capstone/internal/events"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -36,7 +35,6 @@ type Request struct {
 }
 
 var errUnknownMember = errors.New("unknown member")
-var errWrongEventCode = errors.New("wrong event code")
 
 // Routes registers the scorecard endpoint.
 func Routes(mux *http.ServeMux, db *pgxpool.Pool) {
@@ -61,7 +59,7 @@ func Routes(mux *http.ServeMux, db *pgxpool.Pool) {
 				http.Error(w, "invalid request: member ID does not exist", http.StatusBadRequest)
 				return
 			}
-			if errors.Is(err, errWrongEventCode) {
+			if errors.Is(err, events.ErrWrongEventCode) {
 				http.Error(w, "wrong event code", http.StatusUnauthorized)
 				return
 			}
@@ -74,26 +72,6 @@ func Routes(mux *http.ServeMux, db *pgxpool.Pool) {
 
 		// Reply with the new id and score.
 		json.NewEncoder(w).Encode(map[string]int64{"id": id, "final_score": int64(total)})
-	})
-	// Lets the home page check a code before opening the scorecard.
-	mux.HandleFunc("POST /api/event-code/check", func(w http.ResponseWriter, r *http.Request) {
-		var req Request
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			http.Error(w, "invalid JSON", http.StatusBadRequest)
-			return
-		}
-
-		_, err := findEventID(r.Context(), db, req.EventCode)
-		if errors.Is(err, errWrongEventCode) {
-			http.Error(w, "wrong event code", http.StatusUnauthorized)
-			return
-		}
-		if err != nil {
-			log.Printf("check event code: %v", err)
-			http.Error(w, "could not check event code", http.StatusInternalServerError)
-			return
-		}
-		w.WriteHeader(http.StatusNoContent)
 	})
 }
 
@@ -137,29 +115,6 @@ func arrowSlots(arrows []int) [6]*int {
 	return slots
 }
 
-// querier is anything that has the method QueryRow:
-// this can be a pool or a transaction (tx).
-// this is necessary because findEventID is called with a tx in method save,
-// and called with a pool in the check-code endpoint
-type querier interface {
-	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
-}
-
-// findEventID returns the ID of the event that has this code.
-func findEventID(ctx context.Context, q querier, code string) (int64, error) {
-	// Codes are stored in uppercase. A NULL code never matches.
-	code = strings.ToUpper(strings.TrimSpace(code))
-	var eventID int64
-	err := q.QueryRow(ctx, `SELECT id FROM event WHERE code = $1`, code).Scan(&eventID)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return 0, errWrongEventCode
-	}
-	if err != nil {
-		return 0, fmt.Errorf("find event: %w", err)
-	}
-	return eventID, nil
-}
-
 // save adds up the score and inserts the scorecard and its ends in one
 // transaction, so a failure part way through saves nothing.
 func save(ctx context.Context, db *pgxpool.Pool, req Request) (int64, int, error) {
@@ -175,7 +130,7 @@ func save(ctx context.Context, db *pgxpool.Pool, req Request) (int64, int, error
 	defer tx.Rollback(ctx)
 
 	// Find the event this code belongs to. Codes are stored in uppercase.
-	eventID, err := findEventID(ctx, tx, req.EventCode)
+	eventID, err := events.FindEventID(ctx, tx, req.EventCode)
 	if err != nil {
 		return 0, 0, err
 	}
