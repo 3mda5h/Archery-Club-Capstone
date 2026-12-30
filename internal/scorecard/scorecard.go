@@ -55,6 +55,10 @@ func Routes(mux *http.ServeMux, db *pgxpool.Pool) {
 		id, total, err := save(r.Context(), db, req)
 		if err != nil {
 			log.Printf("scorecard: %v", err) // details stay in the server log
+			if errors.Is(err, errUnknownMember) {
+				http.Error(w, "invalid request: member ID does not exist", http.StatusBadRequest)
+				return
+			}
 			http.Error(w, "could not save scorecard", http.StatusInternalServerError)
 			return
 		}
