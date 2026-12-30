@@ -1,5 +1,5 @@
-// Package scorecard saves submitted scorecards to the database.
-package scorecard
+// Package scorecards saves submitted scorecards to the database.
+package scorecards
 
 import (
 	"context"

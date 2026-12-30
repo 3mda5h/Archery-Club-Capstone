@@ -1,4 +1,4 @@
-package scorecard
+package scorecards
 
 import (
 	"net/http"
