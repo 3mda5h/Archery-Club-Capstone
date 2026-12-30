@@ -3,9 +3,9 @@
 BEGIN;
 
 ALTER TABLE event
-  ADD COLUMN code varchar(4),
+  ADD COLUMN code varchar(5),
   ADD CONSTRAINT event_code_key UNIQUE (code),
   -- Uppercase letters and digits only (36 characters).
-  ADD CONSTRAINT event_code_format CHECK (code ~ '^[A-Z0-9]{4}$');
+  ADD CONSTRAINT event_code_format CHECK (code ~ '^[A-Z0-9]{5}$');
 
 COMMIT;
