@@ -97,6 +97,7 @@ func validate(req Request) error {
 }
 
 // arrowSlots spreads arrows into the 6 arrow columns; unused ones stay nil (NULL).
+// this is needed because the request will have exactly the number of submitted arrows, without the NULL entries if it is less than 6 per end
 // Callers must check there are at most 6 arrows first (validate does).
 func arrowSlots(arrows []int) [6]*int {
 	var slots [6]*int
