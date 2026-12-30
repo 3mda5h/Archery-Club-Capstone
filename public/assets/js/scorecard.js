@@ -8,6 +8,7 @@ const keypad = document.getElementById("keypad");
 
 // The server handler must read these exact names from the JSON body (see docs/design.md)
 const SUBMIT_URL = "/api/scorecards";
+const FIELD_MEMBER_ID = "member_id";
 const FIELD_EVENT_CODE = "event_code";
 const FIELD_ENDS = "ends";
 
@@ -28,7 +29,7 @@ const cells = []; // cells are the html <button> elements
 function loadSession() {
     try {
         const saved = JSON.parse(localStorage.getItem(SESSION_KEY));
-        if (saved?.display_name && saved?.event_code) return saved;
+        if (saved?.member_id && saved?.display_name && saved?.event_code) return saved;
     } catch (e) { /* missing or corrupt: treat as not joined */ }
     return null;
 }
@@ -168,6 +169,7 @@ submitButton.addEventListener('click', async () => {
     }
 
     const body = {
+        [FIELD_MEMBER_ID]: session.member_id,
         [FIELD_EVENT_CODE]: session.event_code,
         [FIELD_ENDS]: collectEnds(scores),
     };

@@ -4,6 +4,7 @@ package scorecard
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -14,11 +15,10 @@ import (
 // Test values until events, members, and bows come from the request.
 // They match the test event (id 1) and test member already in Supabase.
 const (
-	testEventID     = 1
-	testDistanceYd  = 20
-	testTargetCm    = 40
-	testDisplayName = "emily"
-	testBow         = "recurve"
+	testEventID    = 1
+	testDistanceYd = 20
+	testTargetCm   = 40
+	testBow        = "recurve"
 )
 
 // End is one end: its arrow scores in order and how many were X's.
@@ -30,8 +30,11 @@ type End struct {
 // Request is the JSON body of POST /api/scorecards.
 type Request struct {
 	EventCode string `json:"event_code"` // not checked yet
+	MemberID  int64  `json:"member_id"`
 	Ends      []End  `json:"ends"`
 }
+
+var errUnknownMember = errors.New("unknown member")
 
 // Routes registers the scorecard endpoint.
 func Routes(mux *http.ServeMux, db *pgxpool.Pool) {
@@ -52,6 +55,10 @@ func Routes(mux *http.ServeMux, db *pgxpool.Pool) {
 		id, total, err := save(r.Context(), db, req)
 		if err != nil {
 			log.Printf("scorecard: %v", err) // details stay in the server log
+			if errors.Is(err, errUnknownMember) {
+				http.Error(w, "invalid request: member ID does not exist", http.StatusBadRequest)
+				return
+			}
 			http.Error(w, "could not save scorecard", http.StatusInternalServerError)
 			return
 		}
@@ -77,15 +84,24 @@ func sumEnds(ends []End) (total, totalX int) {
 
 // validate checks the request before anything touches the database.
 func validate(req Request) error {
+	if req.MemberID <= 0 {
+		return errors.New("member_id is required")
+	}
 	for i, e := range req.Ends {
 		if len(e.Arrows) < 3 || len(e.Arrows) > 6 {
 			return fmt.Errorf("end %d must have 3 to 6 arrows", i+1)
+		}
+		for j, a := range e.Arrows {
+			if a > 10 || a < 0 {
+				return fmt.Errorf("arrow %d in end %d is not a valid score", j+1, i+1)
+			}
 		}
 	}
 	return nil
 }
 
 // arrowSlots spreads arrows into the 6 arrow columns; unused ones stay nil (NULL).
+// this is needed because the request will have exactly the number of submitted arrows, without the NULL entries if it is less than 6 per end
 // Callers must check there are at most 6 arrows first (validate does).
 func arrowSlots(arrows []int) [6]*int {
 	var slots [6]*int
@@ -104,13 +120,25 @@ func save(ctx context.Context, db *pgxpool.Pool, req Request) (int64, int, error
 	if err != nil {
 		return 0, 0, err
 	}
-	defer tx.Rollback(ctx) // does nothing after a successful Commit
+	// defer runs after all return statements
+	// rollback ensures a incomplete transaction (tx) is closed and discarded in the case of an error
+	// rollback does nothing after a successful Commit
+	defer tx.Rollback(ctx)
 
-	var memberID int64
-	err = tx.QueryRow(ctx, `SELECT id FROM member WHERE display_name = $1`, testDisplayName).Scan(&memberID)
+	var memberExists bool
+	err = tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM member WHERE id = $1)`, req.MemberID).Scan(&memberExists)
 	if err != nil {
-		return 0, 0, fmt.Errorf("find member %q: %w", testDisplayName, err)
+		return 0, 0, fmt.Errorf("member %d: %w does not exist", req.MemberID, err)
 	}
+	if !memberExists {
+		return 0, 0, errUnknownMember
+	}
+
+	// var memberID int64
+	// err = tx.QueryRow(ctx, `SELECT id FROM member WHERE display_name = $1`, testDisplayName).Scan(&memberID)
+	// if err != nil {
+	// 	return 0, 0, fmt.Errorf("find member %q: %w", testDisplayName, err)
+	// }
 
 	var id int64
 	err = tx.QueryRow(ctx, `
@@ -118,7 +146,7 @@ func save(ctx context.Context, db *pgxpool.Pool, req Request) (int64, int, error
 		                       target_size_cm, bow, final_score, total_x)
 		VALUES ($1, $2, now(), $3, $4, $5, $6, $7)
 		RETURNING id`,
-		testEventID, memberID, testDistanceYd, testTargetCm, testBow, total, totalX,
+		testEventID, req.MemberID, testDistanceYd, testTargetCm, testBow, total, totalX,
 	).Scan(&id)
 	if err != nil {
 		return 0, 0, fmt.Errorf("insert scorecard: %w", err)

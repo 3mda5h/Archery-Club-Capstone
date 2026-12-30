@@ -4,7 +4,7 @@ const eventCodeInput = document.getElementById("event-code");
 const statusMessage = document.getElementById("status");
 
 const MEMBERS_URL = "/api/members"; // should return [{ id, display_name }, ...] (public names only)
-const SESSION_KEY = "arrowscore.session"; // read by score.js on the scorecard page
+const SESSION_KEY = "arrowscore.session"; // read by scorecard.js on the scorecard page
 const SCORECARD_PAGE = "scorecard.html";
 
 const addMeDialog = document.getElementById("add-me-dialog");
