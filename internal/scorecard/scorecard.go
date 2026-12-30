@@ -89,7 +89,7 @@ func validate(req Request) error {
 		}
 		for j, a := range e.Arrows {
 			if a > 10 || a < 0 {
-				return fmt.Errorf("arrow %d in end %d is not a valid score", j, i)
+				return fmt.Errorf("arrow %d in end %d is not a valid score", j+1, i+1)
 			}
 		}
 	}

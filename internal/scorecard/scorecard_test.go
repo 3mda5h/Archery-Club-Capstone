@@ -1,13 +1,13 @@
 package scorecard
 
-import(
+import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 )
 
-func TestSumEnds(t *testing.T){
+func TestSumEnds(t *testing.T) {
 	tests := []struct {
 		name       string
 		ends       []End
@@ -43,10 +43,14 @@ func TestValidate(t *testing.T) {
 		{"2 arrows is too few", []End{endWith(2)}, true},
 		{"7 arrows is too many", []End{endWith(7)}, true},
 		{"one bad end among good ones", []End{endWith(5), endWith(2), endWith(5)}, true},
+		{"scores 0 and 10 are valid", []End{{Arrows: []int{0, 10, 5}}}, false},
+		{"negative arrow is too low", []End{{Arrows: []int{-1, 5, 5}}}, true},
+		{"arrow of 11 is too high", []End{{Arrows: []int{5, 5, 11}}}, true},
+		{"wildly out of range", []End{{Arrows: []int{-5, 99, 3}}}, true},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			err := validate(Request{Ends: tc.ends})
+			err := validate(Request{MemberID: 1, Ends: tc.ends})
 			if (err != nil) != tc.wantErr {
 				t.Errorf("validate() error = %v, wantErr %v", err, tc.wantErr)
 			}
@@ -87,8 +91,10 @@ func TestHandler_RejectsBadRequests(t *testing.T) {
 		want   int
 	}{
 		{"invalid JSON", http.MethodPost, "{not json", http.StatusBadRequest},
-		{"end with 2 arrows", http.MethodPost, `{"ends":[{"arrows":[1,2]}]}`, http.StatusBadRequest},
-		{"end with 7 arrows", http.MethodPost, `{"ends":[{"arrows":[1,2,3,4,5,6,7]}]}`, http.StatusBadRequest},
+		{"end with 2 arrows", http.MethodPost, `{"member_id":1, ends":[{"arrows":[1,2]}]}`, http.StatusBadRequest},
+		{"end with 7 arrows", http.MethodPost, `{"member_id":1, "ends":[{"arrows":[1,2,3,4,5,6,7]}]}`, http.StatusBadRequest},
+		{"end with a negative arrow value", http.MethodPost, `{"member_id":1, "ends":[{"arrows":[1,2,-3,4,5,6]}]}`, http.StatusBadRequest},
+		{"end with a too high arrow value", http.MethodPost, `{"member_id":1, "ends":[{"arrows":[1,2,3,4,5,11]}]}`, http.StatusBadRequest},
 		{"GET not allowed", http.MethodGet, "", http.StatusMethodNotAllowed},
 	}
 	for _, tc := range tests {
@@ -103,20 +109,14 @@ func TestHandler_RejectsBadRequests(t *testing.T) {
 func TestValidate_KnownGaps(t *testing.T) {
 	t.Run("rejects zero ends", func(t *testing.T) {
 		t.Skip("known gap: server currently accepts a scorecard with no ends")
-		if validate(Request{Ends: nil}) == nil {
+		if validate(Request{MemberID: 1, Ends: nil}) == nil {
 			t.Error("want an error for a scorecard with no ends")
-		}
-	})
-	t.Run("rejects arrow values outside 0-10", func(t *testing.T) {
-		t.Skip("known gap: arrow values aren't range-checked")
-		if validate(Request{Ends: []End{{Arrows: []int{-5, 99, 3}}}}) == nil {
-			t.Error("want an error for out-of-range arrows")
 		}
 	})
 	t.Run("rejects negative total_x", func(t *testing.T) {
 		t.Skip("known gap: total_x isn't range-checked")
 		end := End{Arrows: []int{10, 9, 8}, TotalX: -3}
-		if validate(Request{Ends: []End{end}}) == nil {
+		if validate(Request{MemberID: 1, Ends: []End{end}}) == nil {
 			t.Error("want an error for a negative total_x")
 		}
 	})
