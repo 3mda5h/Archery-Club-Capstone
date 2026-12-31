@@ -1,4 +1,4 @@
--- Give each event a 4-character code that members type to submit scores.
+-- Give each event a 5-character code that members type to submit scores.
 -- NULL means the event has no code, so nothing can be submitted with one.
 BEGIN;
 
