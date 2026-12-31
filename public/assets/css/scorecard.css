@@ -2,6 +2,12 @@ html {
     scroll-padding-bottom: var(--keypad-height, 0px);
 }
 
+#event-name{
+    margin-top: 0px;
+    font-style: italic;
+    font-weight: 200;
+}
+
 /*scorecard table styling -------------------------------------------------------------------*/
 table{
     width: 100%;

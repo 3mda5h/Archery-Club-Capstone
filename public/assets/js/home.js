@@ -158,6 +158,7 @@ joinForm.addEventListener("submit", async (event) => {
     //don't join an event with no member selected
     if (memberSelect.disabled) return;
 
+    let event_id;
     showStatus("Checking code...", true);
     joinButton.disabled = true; // stops double taps
     try {
@@ -175,6 +176,9 @@ joinForm.addEventListener("submit", async (event) => {
             showStatus("Something went wrong. Please try again.");
             return;
         }
+        //The {} is destructuring: it pulls a property out of an object by name
+        //same as 'const data = await response.json(); event_id = data.event_id;'
+        ({ event_id } = await response.json());
     } catch (e) {
         showStatus("Could not reach the server. Check your connection and try again.");
         return;
@@ -187,6 +191,7 @@ joinForm.addEventListener("submit", async (event) => {
             member_id: Number(memberSelect.value),
             display_name: memberSelect.selectedOptions[0].textContent,
             event_code,
+            event_id
         }));
     } catch (e) {
         showStatus("Couldn't save your choice. If you're in private browsing mode, turn it off and try again.");

@@ -5,6 +5,7 @@ const submitButton = document.getElementById("submit-scorecard-button");
 const submitMessage = document.getElementById("submit-message");
 const scorecardTitle = document.getElementById("scorecard-title");
 const keypad = document.getElementById("keypad");
+const eventName = document.getElementById("event-name");
 
 // The server handler must read these exact names from the JSON body (see docs/design.md)
 const SUBMIT_URL = "/api/scorecards";
@@ -194,6 +195,20 @@ submitButton.addEventListener('click', async () => {
     }
 });
 
+// The scorecard works without the name, so failures are only logged.
+async function showEventName() {
+    try {
+        const response = await fetch(`/api/events/${session.event_id}`);
+        if (!response.ok) return;
+        const event = await response.json();
+        if (event.event_type === 'tournament') {
+            eventName.textContent = event.details?.display_name ?? '';
+        }
+    } catch (error) {
+        console.error(error);
+    }
+}
+
 // ---- Startup -----------------------------------------------------------
 if (session === null) {
     location.replace("./"); // nobody has joined yet, so go to the home page
@@ -205,4 +220,5 @@ if (session === null) {
     loadDraft();
     updateKeypadHeight();
     render();
+    showEventName();
 }

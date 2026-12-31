@@ -9,6 +9,7 @@ import (
 	"log"
 	"math/big"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -20,6 +21,12 @@ const (
 	codeAlphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 	codeLength   = 5
 )
+
+// Info is the public information about one event
+type Info struct {
+	EventType string          `json:"event_type"`
+	Details   json.RawMessage `json:"details"` //tournament, league comp, or pinshoot columns
+}
 
 // GenerateCode returns a random event code.
 func GenerateCode() (string, error) {
@@ -61,6 +68,21 @@ func FindEventID(ctx context.Context, q querier, code string) (int64, error) {
 	return eventID, nil
 }
 
+// getInfo looks up an event and its row in the table for its type.
+func getInfo(ctx context.Context, q querier, id int64) (Info, error) {
+	var info Info
+	// Only one of the three joins can match. to_jsonb turns that whole row
+	// into JSON; the others are NULL, and COALESCE skips them.
+	err := q.QueryRow(ctx, `
+		SELECT e.event_type, COALESCE(to_jsonb(t), to_jsonb(l), to_jsonb(p))
+		FROM event e
+		LEFT JOIN tournament  t ON t.id = e.id
+		LEFT JOIN league_comp l ON l.id = e.id
+		LEFT JOIN pinshoot    p ON p.id = e.id
+		WHERE e.id = $1`, id).Scan(&info.EventType, &info.Details)
+	return info, err
+}
+
 // Routes registers the events endpoint.
 func Routes(mux *http.ServeMux, db *pgxpool.Pool) {
 
@@ -74,7 +96,7 @@ func Routes(mux *http.ServeMux, db *pgxpool.Pool) {
 			return
 		}
 
-		_, err := FindEventID(r.Context(), db, req.EventCode)
+		eventID, err := FindEventID(r.Context(), db, req.EventCode)
 		if errors.Is(err, ErrWrongEventCode) {
 			http.Error(w, "wrong event code", http.StatusUnauthorized)
 			return
@@ -84,6 +106,30 @@ func Routes(mux *http.ServeMux, db *pgxpool.Pool) {
 			http.Error(w, "could not check event code", http.StatusInternalServerError)
 			return
 		}
-		w.WriteHeader(http.StatusNoContent)
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]int64{"event_id": eventID})
+	})
+
+	mux.HandleFunc("GET /api/events/{id}", func(w http.ResponseWriter, r *http.Request) {
+		id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+		if err != nil {
+			http.Error(w, "invalid event ID", http.StatusBadRequest)
+			return
+		}
+
+		info, err := getInfo(r.Context(), db, id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			http.Error(w, "event not found", http.StatusNotFound)
+			return
+		}
+		if err != nil {
+			log.Printf("get event %d: %v", id, err)
+			http.Error(w, "could not get event", http.StatusInternalServerError)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "public, max-age=60") // reuse for a minute
+		json.NewEncoder(w).Encode(info)
 	})
 }
