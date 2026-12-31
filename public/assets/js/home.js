@@ -1,4 +1,4 @@
-const form = document.getElementById("join-form");
+const joinForm = document.getElementById("join-form");
 const memberSelect = document.getElementById("member");
 const eventCodeInput = document.getElementById("event-code");
 const statusMessage = document.getElementById("status");
@@ -6,6 +6,8 @@ const statusMessage = document.getElementById("status");
 const MEMBERS_URL = "/api/members"; // should return [{ id, display_name }, ...] (public names only)
 const SESSION_KEY = "arrowscore.session"; // read by scorecard.js on the scorecard page
 const SCORECARD_PAGE = "scorecard.html";
+const CHECK_CODE_URL = "/api/events/check-code"
+const joinButton = joinForm.querySelector("button[type=submit]");
 
 const addMeDialog = document.getElementById("add-me-dialog");
 const addMeForm = document.getElementById("add-me-form");
@@ -74,6 +76,7 @@ addMeForm.addEventListener("submit", async (e) => {
 });
 
 function showStatus(text, ok = false) {
+    statusMessage.style.display = "block";
     statusMessage.textContent = text;
     statusMessage.classList.toggle("ok", ok);
 }
@@ -142,22 +145,53 @@ function checkFullName() {
 fullNameInput.addEventListener("input", checkFullName);
 addMeSubmit.addEventListener("click", checkFullName); // re-check just before the browser validates
 
-form.addEventListener("submit", (event) => {
+joinForm.addEventListener("submit", async (event) => {
     event.preventDefault(); //stay on this page so we can save the choice first
-    // the browser already blocks an empty name or code (required), but not a code of only spaces
-    const event_code = eventCodeInput.value.trim();
+    
+    // prevent joining event with empty event code 
+    const event_code = eventCodeInput.value.trim().toUpperCase();
     if (event_code === "") {
         showStatus("Please enter the event code.");
         return;
     }
 
+    //don't join an event with no member selected
     if (memberSelect.disabled) return;
+
+    let event_id;
+    showStatus("Checking code...", true);
+    joinButton.disabled = true; // stops double taps
+    try {
+        const response = await fetch(CHECK_CODE_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ event_code }),
+            signal: AbortSignal.timeout(10000), // give up after 10 seconds
+        });
+        if (response.status === 401) {
+            showStatus("Invalid event code.");
+            return;
+        }
+        if (!response.ok) {
+            showStatus("Something went wrong. Please try again.");
+            return;
+        }
+        //The {} is destructuring: it pulls a property out of an object by name
+        //same as 'const data = await response.json(); event_id = data.event_id;'
+        ({ event_id } = await response.json());
+    } catch (e) {
+        showStatus("Could not reach the server. Check your connection and try again.");
+        return;
+    } finally {
+        joinButton.disabled = false;
+    }
 
     try {
         localStorage.setItem(SESSION_KEY, JSON.stringify({
             member_id: Number(memberSelect.value),
             display_name: memberSelect.selectedOptions[0].textContent,
             event_code,
+            event_id
         }));
     } catch (e) {
         showStatus("Couldn't save your choice. If you're in private browsing mode, turn it off and try again.");

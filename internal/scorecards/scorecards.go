@@ -1,5 +1,5 @@
-// Package scorecard saves submitted scorecards to the database.
-package scorecard
+// Package scorecards saves submitted scorecards to the database.
+package scorecards
 
 import (
 	"context"
@@ -9,13 +9,13 @@ import (
 	"log"
 	"net/http"
 
+	"github.com/3mda5h/Archery-Club-Capstone/internal/events"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // Test values until events, members, and bows come from the request.
 // They match the test event (id 1) and test member already in Supabase.
 const (
-	testEventID    = 1
 	testDistanceYd = 20
 	testTargetCm   = 40
 	testBow        = "recurve"
@@ -57,6 +57,10 @@ func Routes(mux *http.ServeMux, db *pgxpool.Pool) {
 			log.Printf("scorecard: %v", err) // details stay in the server log
 			if errors.Is(err, errUnknownMember) {
 				http.Error(w, "invalid request: member ID does not exist", http.StatusBadRequest)
+				return
+			}
+			if errors.Is(err, events.ErrWrongEventCode) {
+				http.Error(w, "wrong event code", http.StatusUnauthorized)
 				return
 			}
 			http.Error(w, "could not save scorecard", http.StatusInternalServerError)
@@ -125,6 +129,12 @@ func save(ctx context.Context, db *pgxpool.Pool, req Request) (int64, int, error
 	// rollback does nothing after a successful Commit
 	defer tx.Rollback(ctx)
 
+	// Find the event this code belongs to. Codes are stored in uppercase.
+	eventID, err := events.FindEventID(ctx, tx, req.EventCode)
+	if err != nil {
+		return 0, 0, err
+	}
+
 	var memberExists bool
 	err = tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM member WHERE id = $1)`, req.MemberID).Scan(&memberExists)
 	if err != nil {
@@ -134,19 +144,13 @@ func save(ctx context.Context, db *pgxpool.Pool, req Request) (int64, int, error
 		return 0, 0, errUnknownMember
 	}
 
-	// var memberID int64
-	// err = tx.QueryRow(ctx, `SELECT id FROM member WHERE display_name = $1`, testDisplayName).Scan(&memberID)
-	// if err != nil {
-	// 	return 0, 0, fmt.Errorf("find member %q: %w", testDisplayName, err)
-	// }
-
 	var id int64
 	err = tx.QueryRow(ctx, `
 		INSERT INTO scorecard (event_fk, member_fk, submitted_at, distance_yd,
 		                       target_size_cm, bow, final_score, total_x)
 		VALUES ($1, $2, now(), $3, $4, $5, $6, $7)
 		RETURNING id`,
-		testEventID, req.MemberID, testDistanceYd, testTargetCm, testBow, total, totalX,
+		eventID, req.MemberID, testDistanceYd, testTargetCm, testBow, total, totalX,
 	).Scan(&id)
 	if err != nil {
 		return 0, 0, fmt.Errorf("insert scorecard: %w", err)

@@ -4,6 +4,7 @@ label { font-size: 1.1rem; }
 select, input { font-size: 1.3rem; padding: 0.5rem; }
 #status { min-height: 1.5rem; text-align: center; margin: 1rem; color: red; }
 
+#status { display: none}
 #status.ok { color: #2e7d32; }
 #add-me-status { margin: 0.5rem 0 0; }
 #add-me-status.error { color: red; }

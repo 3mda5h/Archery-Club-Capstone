@@ -1,0 +1,3 @@
+BEGIN;
+ALTER TABLE event DROP COLUMN code;
+COMMIT;

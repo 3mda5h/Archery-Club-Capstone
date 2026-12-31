@@ -1,4 +1,4 @@
--- Matches the live Supabase schema as of 2026-11-17. Changes go in new
+-- Matches the live Supabase schema as of 2026-12-31. Changes go in new
 -- numbered migrations, never in this file.
 
 CREATE TABLE member (
@@ -24,7 +24,8 @@ CREATE UNIQUE INDEX pending_member_display_name_lower_idx
 
 CREATE TABLE event (
   id         bigserial PRIMARY KEY,
-  event_type varchar NOT NULL CHECK (event_type IN ('tournament', 'league_comp', 'pinshoot'))
+  event_type varchar NOT NULL CHECK (event_type IN ('tournament', 'league_comp', 'pinshoot')),
+  code       varchar CHECK (code ~ '^[A-Z0-9]{5}$');
 );
 
 CREATE TABLE preset (
