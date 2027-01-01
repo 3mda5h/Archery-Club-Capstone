@@ -8,7 +8,7 @@ const keypad = document.getElementById("keypad");
 const eventName = document.getElementById("event-name");
 const practiceDescription = document.getElementById("practice-description");
 const clearButton = document.getElementById("clear-button");
-const isPractice = new URLSearchParams(location.search).has("practice");
+const isPractice = location.hash === "#practice"
 
 // The server handler must read these exact names from the JSON body (see docs/design.md)
 const SUBMIT_URL = "/api/scorecards";
