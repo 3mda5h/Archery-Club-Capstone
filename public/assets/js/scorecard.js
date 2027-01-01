@@ -6,6 +6,7 @@ const submitMessage = document.getElementById("submit-message");
 const scorecardTitle = document.getElementById("scorecard-title");
 const keypad = document.getElementById("keypad");
 const eventName = document.getElementById("event-name");
+const practiceDescription = document.getElementById("practice-description");
 const clearButton = document.getElementById("clear-button");
 const isPractice = new URLSearchParams(location.search).has("practice");
 
@@ -207,6 +208,7 @@ async function showEventName() {
         if (event.event_type === 'tournament') {
             eventName.textContent = event.details?.display_name ?? '';
         }
+        eventName.style.display = "block";
     } catch (error) {
         console.error(error);
     }
@@ -233,6 +235,8 @@ if (session === null) {
     if (isPractice) {
         submitButton.hidden = true;
         clearButton.hidden = false;
+        practiceDescription.style.display = "flex";
+
     } else {
         showEventName();
     }
