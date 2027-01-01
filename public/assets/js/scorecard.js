@@ -6,6 +6,9 @@ const submitMessage = document.getElementById("submit-message");
 const scorecardTitle = document.getElementById("scorecard-title");
 const keypad = document.getElementById("keypad");
 const eventName = document.getElementById("event-name");
+const practiceDescription = document.getElementById("practice-description");
+const clearButton = document.getElementById("clear-button");
+const isPractice = location.hash === "#practice"
 
 // The server handler must read these exact names from the JSON body (see docs/design.md)
 const SUBMIT_URL = "/api/scorecards";
@@ -16,7 +19,7 @@ const FIELD_ENDS = "ends";
 const NUM_ENDS = 6;
 const ARROWS_PER_END = 5;
 const TOTAL_ARROWS = NUM_ENDS * ARROWS_PER_END;
-const STORAGE_KEY = "arrowscore.draft";
+const STORAGE_KEY = isPractice ? "arrowscore.practice_draft" : "arrowscore.draft";
 const SESSION_KEY = "arrowscore.session";
 
 // ---- State -------------------------------------------------------------
@@ -34,7 +37,8 @@ function loadSession() {
     } catch (e) { /* missing or corrupt: treat as not joined */ }
     return null;
 }
-const session = loadSession();
+// if isPractice is true, use an empty session since there is no member or event.
+const session = isPractice ? {} : loadSession();
 
 function setKeypadVisible(is_visible) {
     keypad.hidden = !is_visible;
@@ -204,21 +208,36 @@ async function showEventName() {
         if (event.event_type === 'tournament') {
             eventName.textContent = event.details?.display_name ?? '';
         }
+        eventName.style.display = "block";
     } catch (error) {
         console.error(error);
     }
 }
 
+clearButton.addEventListener("click", () => {
+    if (!confirm("Clear scorecard?")) return;
+    scores.forEach(end => end.fill(null));
+    current = { end: 0, arrow: 0 };
+    render(); // also saves the now-empty draft
+});
+
 // ---- Startup -----------------------------------------------------------
 if (session === null) {
     location.replace("./"); // nobody has joined yet, so go to the home page
 } else {
-    const title = session.display_name + "'s scorecard";
+    const title = isPractice ? "Practice scorecard" : session.display_name + "'s scorecard";
     scorecardTitle.textContent = title;
     document.title = title;
     buildTable();
     loadDraft();
     updateKeypadHeight();
     render();
-    showEventName();
+    if (isPractice) {
+        submitButton.hidden = true;
+        clearButton.hidden = false;
+        practiceDescription.style.display = "flex";
+
+    } else {
+        showEventName();
+    }
 }
