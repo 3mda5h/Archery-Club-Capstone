@@ -226,15 +226,21 @@ Locally, include the `.html` extension. In production, Vercel's `cleanUrls` sett
 
 ### API
 
-All bodies are JSON.
+Request and response bodies are JSON. Error responses from the members and admin endpoints are `{"error": "..."}`; errors from the events and scorecards endpoints are plain text.
 
-| Method & path | Access | Purpose |
-|-|-|-|
-| `POST /api/scorecards` | public (for now) | Save a scorecard. Body: `{"member_id": 1, "event_code": "...", "ends": [{"arrows": [10, 9, 8], "total_x": 1}, ...]}`. Each end must have 3 to 6 arrows, values 0-10, and a member with member_id must exist. Returns `201` with `{"id", "final_score"}`. |
-| `POST /api/admin/login` | public | Officer login with `{"password"}` |
-| `POST /api/admin/logout` | public | Officer logout |
-| `GET /api/admin/me` | officer | Check whether the officer login is still valid |
-| `POST /api/members/request` | public | Request to be added to the database |
+| Method & path | Access | Purpose | Request body | Returns |
+|-|-|-|-|-|
+| `POST /api/scorecards` | public, needs a valid event code | Save a scorecard to the code's event. Each end must have 3 to 6 arrows with values 0-10, and the member must exist. | `{"member_id": 1, "event_code": "...", "ends": [{"arrows": [10, 9, 8], "total_x": 1}, ...]}` | `201` `{"id", "final_score"}`<br>`400` invalid data or unknown member<br>`401` wrong event code<br>`500` server error |
+| `POST /api/events/check-code` | public | Check an event code before opening a scorecard. The code is not case-sensitive. | `{"event_code": "..."}` | `200` `{"event_id"}`<br>`400` invalid JSON<br>`401` wrong code<br>`500` server error |
+| `GET /api/events/{id}` | public | Get an event's public info. `details` is the event's `tournament`, `league_comp`, or `pinshoot` row. Cached for 60 seconds. | none | `200` `{"event_type", "details"}` (`details` is `null` if there is no row)<br>`400` invalid ID<br>`404` no such event<br>`500` server error |
+| `GET /api/members` | public | List members, without full names. Cached for 60 seconds. | none | `200` `[{"id", "display_name"}]`<br>`500` server error |
+| `POST /api/members/request` | public, needs the member password | Request to be added to the database. | `{"full_name", "display_name", "password"}` | `201` `{"ok": true}`<br>`400` invalid names or JSON<br>`401` wrong password<br>`409` display name taken<br>`500` server error |
+| `POST /api/admin/login` | public | Officer login. Sets a login cookie. | `{"password"}` | `204` logged in<br>`401` wrong password<br>`429` rate limited<br>`503` no admin password set |
+| `POST /api/admin/logout` | public | Officer logout. | none | `204` logged out |
+| `GET /api/admin/me` | officer | Check whether the officer login is still valid. | none | `204` valid<br>`401` not logged in or expired |
+| `GET /api/admin/pending` | officer | List pending member requests. | none | `200` `[{"id", "full_name", "display_name"}]`<br>`401` not logged in |
+| `POST /api/admin/pending/{id}/approve` | officer | Approve a request and add the member. | none | `204` approved<br>`400` invalid ID<br>`401` not logged in<br>`404` no longer pending<br>`409` display name taken |
+| `POST /api/admin/pending/{id}/reject` | officer | Reject and delete a request. | none | `204` rejected<br>`400` invalid ID<br>`401` not logged in<br>`404` no longer pending |
 
 Response codes for the admin endpoints are in [docs/auth.md](docs/auth.md). All `POST` endpoints reject cross-site requests (CSRF protection via Go's `http.CrossOriginProtection`).
 
