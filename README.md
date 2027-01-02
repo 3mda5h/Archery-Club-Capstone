@@ -44,11 +44,14 @@ A scoring web app and database for the Oregon State University Archery Club. Mem
 
 | Area | State |
 |-|-|
-| Home page (`/`) | Pick your name and enter an event code; your choice is remembered and you're sent to the scorecard. The name list pulls member display names from the database|
-| Scorecard page (`/scorecard.html`) | Enter arrow scores by end; the draft is saved in the browser and submitted to `POST /api/scorecards`. |
-| Scorecard API | Saves the scorecard and its ends to Supabase in one transaction. Event, member, bow, distance and target size are **hard-coded test values** (event `1`, member `emily`) in `internal/scorecard/scorecard.go`. |
-| Officer login (`/admin.html`) | Working: bcrypt-checked password, 8-hour HttpOnly cookie, 5 wrong tries per IP per 15 minutes. Sessions are kept in the database. Details in [docs/auth.md](docs/auth.md). |
-| Admin tools, leaderboards, averages, member password | Not built yet. |
+| Home page (`/`) | Pick your name and enter an event code, which is checked before the scorecard opens. Also has member sign-up requests (needs the member password) and a link to a practice scorecard. |
+| Scorecard page (`/scorecard.html`) | Enter arrow scores by end, with the draft saved in the browser. Shows the tournament name for tournaments. |
+| Practice scorecard (`/scorecard.html#practice`) | Score without a name or event code. Saved only in the browser and can't be submitted. |
+| Scorecard API | Saves the scorecard and ends to the event matching the code, in one transaction. Bow, distance and target size are still **hard-coded test values** in `internal/scorecards/scorecards.go`. |
+| Event API | Checks event codes and returns public event info. Codes can be generated in Go but must be added to the database by hand. |
+| Officer login (`/admin.html`) | Working: bcrypt-checked password, 8-hour HttpOnly cookie, 5 wrong tries per IP per 15 minutes. Sessions are kept in the database, although rate limit counters are not. Details in [docs/auth.md](docs/auth.md). |
+| Admin tools | Officers can approve or reject member requests. Event management is not built yet. |
+| Leaderboards, averages | Not built yet. |
 
 ## Tech stack
 
