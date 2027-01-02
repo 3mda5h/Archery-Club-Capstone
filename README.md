@@ -24,11 +24,11 @@ A scoring web app and database for the Oregon State University Archery Club. Mem
 ### Front end
 
 - **Public, mobile-first scoring pages.** Members select a competition, enter their raw arrow scores, view past scores and their running average, and see where they place on a club-wide leaderboard for each competition.
-  - **No individual accounts**, to keep friction low. Instead, a shared member password told to members at practice, rate limiting against brute force, submissions only while an officer has opened an event, and pages kept out of search engines.
-  - **Double scoring** (optional): each archer can be scored by two other archers to catch mistakes or cheating, so the UI must make it easy to switch between several scorecards.
+  - **No individual accounts**, to keep friction low. Instead, members can add themselves with a shared password told to them at practice, with rate limiting against brute force, submissions is only possible while an officer has opened an event and with the correct random event code, and pages are kept out of search engines.
+  - **Double scoring** (stretch goal, not implemented yet): each archer can be scored by two other archers to catch mistakes or cheating, so the UI must make it easy to switch between several scorecards.
   - **Offline resilience**: scores and selections are cached in the browser in case the connection drops or the page reloads, and the member's name is remembered long term.
   - **Lightweight** pages that load quickly on a weak outdoor cell connection.
-- **Officer admin page**, protected by a separate officer password and rate limiting: add and bulk-remove members, correct submitted scores, change the member and admin passwords, and manage other settings.
+- **Officer admin page**, protected by a separate officer password and rate limiting: create and open/close events, add and bulk-remove members, correct submitted scores, change the member and admin passwords, and manage other settings.
 
 ### Back end
 
@@ -56,10 +56,10 @@ A scoring web app and database for the Oregon State University Archery Club. Mem
 ## Tech stack
 
 - **Backend:** Go (standard-library `net/http`), [`pgx`](https://github.com/jackc/pgx) for Postgres
-- **Frontend:** plain HTML, CSS and JavaScript in `public/`, no build step
+- **Frontend:** plain HTML, CSS and JavaScript in `public/`, no build step. This is subject to change. 
 - **Database:** PostgreSQL on [Supabase](https://supabase.com)
 - **Hosting:** [Vercel](https://vercel.com) (server and static pages)
-- **CI:** GitHub Actions (`go vet` and `go test`), plus CodeRabbit AI review on pull requests
+- **CI:** GitHub Actions (`go vet`, `go test`, `node --tes`), Vercel preview deployment, and CodeRabbit AI review on pull requests
 
 ## Quickstart (Windows)
 
