@@ -289,27 +289,30 @@ More detail, including hosting risks such as Supabase's free tier pausing after 
 
 ## Project structure
 
-```
 .
 ├── main.go                  # Entry point: loads .env, connects to the DB, registers routes
 ├── internal/
 │   ├── auth/                # Officer login, admin cookie, per-IP rate limiting (+ tests)
 │   ├── db/                  # Postgres connection pool setup
-│   └── scorecard/           # POST /api/scorecards
+│   ├── events/              # Event codes and public event info (+ tests)
+│   ├── members/             # Member list, member add requests, officer approval (+ tests)
+│   └── scorecards/          # POST /api/scorecards (+ tests)
 ├── public/                  # Static pages served to browsers
 │   ├── index.html           # Home / join page
-│   ├── scorecard.html       # Score entry
-│   ├── admin.html           # Officer login
+│   ├── scorecard.html       # Score entry and practice scorecard
+│   ├── admin.html           # Officer login and member approval
 │   └── assets/              # CSS and JS for each page
+├── tests/js/                # Front-end scoring tests
 ├── db/
 │   ├── schema.sql           # Current full schema (reference)
 │   └── migrations/          # Numbered up/down migrations
-├── docs/                    # Requirements, design, auth and risk docs
+├── docs/                    # Requirements, design, auth and risk docs, plus RFCs
+├── .github/workflows/       # Automated tests
 ├── .env.example             # Every environment variable, with placeholders
 ├── vercel.json              # Vercel config (clean URLs, noindex, caching)
 ├── agents.md                # Project context to paste into AI tools
+├── coderabbit.yaml          # CodeRabbit review config
 └── contributing.md          # Team workflow and Definition of Done
-```
 
 ## Documentation
 
